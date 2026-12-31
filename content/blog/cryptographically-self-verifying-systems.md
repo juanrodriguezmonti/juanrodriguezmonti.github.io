@@ -6,11 +6,11 @@ description: "CSVS is a design pattern that treats the infrastructure as untrust
 excerpt: "What if we didn't have to trust our infrastructure? With CSVS, a platform can store reports it cannot read, and anyone can check who wrote them, when, and whether they were changed."
 ---
 
-*Updated in December 2026 for version 6 of the paper. For what's new in that version, read [CSVS v6: Who Broke the Agreement?](/writings/csvs-v6-who-broke-the-agreement/)*
+*Updated in December 2026 for version 7 of the paper. For the history, read [CSVS v7: What Changed Between Versions](/writings/csvs-changes-between-versions/).*
 
 ## When the Backend Becomes the Adversary
 
-In 2022, a bug bounty platform [disclosed](https://hackerone.com/reports/1622449) that one of its employees had been reading vulnerability reports sent by researchers and reporting some of them again, on their own account, to collect the bounties. It lasted about eleven weeks. The platform found out because a customer noticed a suspicious contact.
+In 2022, a bug bounty platform [disclosed](https://hackerone.com/reports/1622449) that one of its employees had been reading vulnerability reports sent by researchers and reporting some of them again, on their own account, to collect the bounties. The employee had access for about eleven weeks. The platform found out because a customer noticed a suspicious contact.
 
 The evidence that could settle who had reported what, and when, was in the logs of the same company whose employee was the problem.
 
@@ -39,7 +39,7 @@ The researcher encrypts the report with the program's public key and signs the w
 
 ### 2. File
 
-The platform checks the structure and the signature, all of which can be done without reading the content, and returns a signed receipt. The researcher publishes that receipt in the public record. If the platform refuses the report, the researcher publishes the encrypted report itself. The platform can decline to serve someone, but it can't make a report disappear.
+The platform checks the structure and the signature, all of which can be done without reading the content, and returns a signed receipt that names the report and the program it's for. The researcher checks it and publishes it in the public record. If the platform refuses the report, or the receipt isn't right, the researcher publishes the encrypted report itself. The platform can decline to serve someone, but it can't make a report disappear.
 
 ### 3. Open
 
@@ -95,7 +95,7 @@ And if you only need permanent confidentiality, or immediate publication, you do
 
 ### Cryptography
 
-Version 6 is post-quantum throughout, with NIST standards:
+CSVS is post-quantum throughout, with NIST standards:
 
 - **HPKE with ML-KEM-768 and AES-256-GCM** to seal the report
 - **ML-DSA-65** for every signature: researcher, platform, authority and witnesses
@@ -158,23 +158,13 @@ The last command combines 7 behaviors of the researcher, 8 of the platform and 1
 
 It's a research implementation. Nobody has audited it, so don't use it yet for reports that matter.
 
-## What Changed Since the First Version
+## What Changed Between Versions
 
-This post originally described version 2 of the paper, from January 2026. If you read it back then, these are the main differences:
-
-- **Accountability.** The judge, the deadlines and the witnessed public record are new.
-- **The authority is trusted less.** Before, it was assumed to decrypt correctly. Now, a false rejection or a silence has consequences.
-- **A timestamp is not a publication.** Earlier versions treated them as the same thing. A timestamp proves that something existed, but not that it was published, and it can't prove that something is missing.
-- **Post-quantum signatures and standard encryption (HPKE)** replaced the earlier construction. The performance figures from January came from a prototype with classical cryptography and no longer apply.
-- **The cost estimates for blockchain anchoring are gone**, because I had no solid source for them.
-
-Version 6 also fixes an error in version 5 that let anybody get an honest researcher blamed. I tell that story in [a separate article](/writings/csvs-v6-who-broke-the-agreement/).
-
-Artifacts from different versions don't interoperate. The full history is in the [changelog](https://github.com/juanrodriguezmonti/csvs/blob/main/CHANGELOG.md).
+This article describes version 7. Compared with version 2, from January 2026, the judge, the deadlines and the public record are new, and the cryptography is post-quantum and based on standards. [A separate article](/writings/csvs-changes-between-versions/) goes through the changes version by version.
 
 ## Paper and Code
 
-- **Paper, version 6** (December 2026): *Cryptographically Self-Verifying Systems: Backend-Blind Verifiability in Adversarial Environments*. [doi:10.5281/zenodo.25845994](https://doi.org/10.5281/zenodo.25845994)
+- **Paper, version 7** (December 2026): *Cryptographically Self-Verifying Systems: Backend-Blind Verifiability in Adversarial Environments*. [doi:10.5281/zenodo.25849380](https://doi.org/10.5281/zenodo.25849380)
 - **Code**: [github.com/juanrodriguezmonti/csvs](https://github.com/juanrodriguezmonti/csvs)
 
 To go deeper into the ideas CSVS builds on:
