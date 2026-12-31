@@ -9,7 +9,6 @@ const navigation = [
   { name: "Blog", href: "/", active: (path: string) => path === "/" || path.startsWith("/writings") },
   { name: "Talks", href: "/talks" },
   { name: "Book", href: "/comple-systems-at-scale" },
-  { name: "Cheatsheets", href: "/cheatsheets" },
   { name: "About", href: "/about" },
 ]
 

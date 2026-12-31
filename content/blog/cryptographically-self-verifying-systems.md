@@ -1,269 +1,188 @@
 ---
 title: "Cryptographically Self-Verifying Systems: What If We Stopped Trusting Our Own Infrastructure?"
 date: "2026-01-26"
-description: "Introducing CSVS, a system-level design pattern that makes operational infrastructure untrusted by design, enabling post-hoc verification using only publicly observable artifacts"
-excerpt: "What if we didn't have to trust our infrastructure? CSVS enables any third party to verify correctness using only publicly observable artifacts, even when the infrastructure is fully malicious."
+updated: "2026-12-31"
+description: "CSVS is a design pattern that treats the infrastructure as untrusted: anyone can verify what happened from public evidence, and a public judge can say who broke the agreement"
+excerpt: "What if we didn't have to trust our infrastructure? With CSVS, a platform can store reports it cannot read, and anyone can check who wrote them, when, and whether they were changed."
 ---
 
-# Cryptographically Self-Verifying Systems: What If We Stopped Trusting Our Own Infrastructure?
+*Updated in December 2026 for version 6 of the paper. The protocol changed a lot since the first version of this post; the differences are summarized near the end.*
 
 ## When the Backend Becomes the Adversary
 
-In 2025, the average cost of a data breach exceeded $4.4 million. Insider threats remain among the most damaging attack vectors. Yet our most critical digital processes—vulnerability disclosure, regulatory filings, incident reporting—still fundamentally rely on trusting the infrastructure that runs them.
+In 2022, a bug bounty platform [disclosed](https://hackerone.com/reports/1622449) that one of its employees had been reading vulnerability reports sent by researchers and reporting some of them again, on their own account, to collect the bounties. It lasted about eleven weeks. The platform found out because a customer noticed a suspicious contact.
 
-What if we didn't have to?
+The evidence that could settle who had reported what, and when, was in the logs of the same company whose employee was the problem.
 
-I'm introducing **Cryptographically Self-Verifying Systems (CSVS)**: a system-level design pattern that makes operational infrastructure untrusted by design. CSVS enables any third party to verify correctness using only publicly observable artifacts, even when the infrastructure is fully malicious.
+That is the situation I wanted to work on. In vulnerability disclosure, regulatory filings or sealed bids, we need something to stay confidential until a certain moment, and to be able to prove afterwards that nobody changed it. Today we usually get both by trusting whoever runs the servers. And the operator doesn't have to be malicious: it's enough for it to have an interest. A platform may prefer nobody knows that a report sat unattended for eight months.
 
-The key insight? Replace institutional trust with cryptographic evidence that anyone can independently validate.
+**Cryptographically Self-Verifying Systems (CSVS)** is a design pattern that treats the infrastructure as untrusted. Any third party can check what happened from public evidence, even if the platform is completely malicious.
 
-## The Problem: Trust Assumptions That Keep Breaking
+## Backend Blindness
 
-Consider a security researcher submitting a critical zero-day vulnerability to a bug bounty platform. They must trust that:
+The central property is what I call **Backend Blindness**: the infrastructure learns nothing about the content it stores, except an approximate size. It doesn't depend on access controls or on good internal policies. The platform receives encrypted data and never has the key.
 
-- The platform won't read the vulnerability before disclosure
-- The submission timestamp won't be backdated
-- The content won't be modified or deleted
-- The disclosure will happen as agreed
+## How It Works
 
-These aren't theoretical concerns. History shows us:
+There are three parties and a public record. In the example of a bug bounty:
 
-- **Coordinated disclosure platforms** have been compromised, exposing undisclosed vulnerabilities
-- **Regulatory filing systems** face pressure to "correct" inconvenient submissions
-- **Research registries** have been accused of allowing post-hoc modifications
-- **Bug bounty platforms** operate as single points of trust in high-stakes security processes
-
-The fundamental issue: we're asking people to trust systems that have every capability—and sometimes every incentive—to violate that trust.
-
-## The CSVS Answer: Backend Blindness
-
-CSVS introduces a property I call **Backend Blindness**: the infrastructure cannot access protected payloads prior to authorized disclosure, even under full compromise. This isn't enforced by access control or audit logs—it's enforced by the semantic security of cryptographic primitives.
-
-Here's how it works at a conceptual level:
+- The **researcher** writes the report and seals it.
+- The **platform** stores it, but can't read it.
+- The **program** (the vendor, or its security team) holds the key that opens it.
+- The **public record** is an append-only log that dates everything. Its operator isn't trusted either: a set of independent witnesses signs each state of the log.
 
 <CSVSDiagrams />
 
-### 1. Submission (Blinded)
+### 1. Seal
 
-A submitter creates an artifact containing:
-- Their payload, encrypted with the disclosure authority's public key
-- A cryptographic hash of the payload
-- A digital signature binding them to the submission
-- A transcript containing metadata and fingerprints
+The researcher encrypts the report with the program's public key and signs the whole package, including the publication date they propose. Before sending it anywhere, they get an independent timestamp, so the platform can't delay a report to favor somebody else.
 
-The infrastructure receives and stores this artifact but **cannot decrypt it**. The encryption uses hybrid cryptography (ML-KEM-768 for key encapsulation, AES-256-GCM for payload encryption) with mandatory length-hiding padding.
+### 2. File
 
-### 2. Publication (Witnessed)
+The platform checks the structure and the signature, all of which can be done without reading the content, and returns a signed receipt. The researcher publishes that receipt in the public record. If the platform refuses the report, the researcher publishes the encrypted report itself. The platform can decline to serve someone, but it can't make a report disappear.
 
-The artifact is immediately published to an independent, tamper-evident substrate—such as a blockchain, Certificate Transparency log, or witness cosigning network. This creates an immutable public record that the infrastructure cannot suppress or modify.
+### 3. Open
 
-Cost? For Ethereum mainnet: ~$0.03 per artifact individually, or ~$0.00003 per artifact when batched with Merkle roots.
+The program sees the entry in the record and opens the report as soon as it arrives, because it needs to fix the problem. This is worth stressing: in coordinated disclosure, **CSVS protects the report from the platform, not from the vendor**.
 
-### 3. Disclosure (Authorized)
+### 4. Publish and verify
 
-At the designated time, the disclosure authority decrypts the payload using their private key. The authority is assumed semi-honest (honest-but-curious)—they decrypt correctly but we don't trust them not to look.
+By the deadline, the program publishes the opening. From then on anyone can verify who wrote the report, that it wasn't changed, and when it existed.
 
-### 4. Verification (Anyone)
+## Who Broke the Agreement?
 
-Now anyone can verify:
-- **Integrity**: The disclosed payload matches its original hash
-- **Authenticity**: The signature proves who submitted it
-- **Non-repudiation**: The submitter cannot deny authorship
-- **Pre-existence**: The artifact demonstrably existed before disclosure (via independent publication)
-- **Temporal ordering**: Hash chaining shows the relative order of submissions
+The first versions of CSVS focused on detecting tampering. The current one goes further: it answers **who** is responsible.
 
-All of this verification happens **without trusting the infrastructure**. The cryptographic evidence speaks for itself.
+A **public judge** takes the evidence and names the party that deviated. It's a deterministic procedure that anyone can run, and it has two proven properties:
 
-## Why This Matters: Real-World Applications
+- **Fairness**: it never blames an honest party, except with negligible probability.
+- **Completeness**: if a filed report isn't opened by its deadline, there's always a verdict.
 
-### Coordinated Vulnerability Disclosure
+The judge has no clock and accepts nobody's word about the date. The deadline comes from three signed pieces of data: the date requested by the researcher, the minimum embargo that the program published with its key, and any extension signed by both. Neither side can move it alone.
 
-Security researchers submit vulnerability reports as CSVS artifacts. The platform stores them in blinded form—it literally cannot read them. When disclosure happens, anyone can verify the report wasn't modified, backdated, or suppressed.
+Some examples of what it concludes:
 
-This addresses a long-standing trust problem in security research: researchers must choose between responsible disclosure (trusting a platform) and full disclosure (risking exploitation).
+| What happened | Who is responsible |
+| --- | --- |
+| The platform alters or loses a report it had accepted | The platform |
+| The program stays silent past the deadline | The program |
+| The program says a valid report "doesn't decrypt" | The program, if the researcher kept their proof |
+| The researcher seals a malformed report | The researcher |
 
-### Regulatory Compliance
+There's one situation it can't resolve completely. If the program claims that a report doesn't decrypt, and the researcher didn't keep the random values used to seal it, public evidence only narrows it down to the pair "researcher or program". The judge says exactly that instead of guessing.
 
-Organizations submit financial disclosures, compliance attestations, or environmental reports as CSVS artifacts. The regulator's infrastructure cannot alter submissions, even under political pressure or compromise.
+## The Trust That Remains
 
-When disclosure occurs, auditors and the public can verify documents weren't changed after submission—providing tamper-evident compliance without trusting the regulator's systems.
+CSVS doesn't eliminate trust. It reduces it to three assumptions, and it's better to state them clearly:
 
-### Research Integrity
+1. **The authority is trusted for confidentiality, and only for that.** Whoever holds the key can read. If they leak a report, the protocol leaves no trace of it. What they can't do is forge a report, change it or backdate it.
+2. **The authority's public key must be authentic.** This is the most important operational requirement. If the platform manages to give you its own key instead of the program's, it reads everything. The protocol leaves evidence, but it can't prevent it. The key's fingerprint has to come through another channel, such as the program's own website.
+3. **Most witnesses of the public record are honest.** With four witnesses and a quorum of three, for example, the record tolerates one that is corrupt or offline. If a quorum is corrupted, dates can be forged, although confidentiality isn't affected.
 
-Scientists pre-register studies, commit to experimental protocols, or establish priority claims using CSVS. The commitments are public (blinded) immediately, preventing p-hacking or post-hoc hypothesis adjustment.
+## Where It Fits
 
-Upon disclosure, peer reviewers can verify the research claims match the original submission—strengthening trust without centralized registries.
+**Vulnerability disclosure and bug bounties.** The running example, and the one the reference implementation covers. The most common dispute there isn't tampering but priority: two researchers report something similar and only the first one gets paid. With CSVS, the date is fixed before the platform sees the report. To prevent someone from stockpiling dated reports, the timestamp only counts if the report is filed shortly after. Deciding whether two reports describe the same bug is still a human judgment, but it can be audited once both are opened.
 
-### Incident Reporting
+**Regulatory filings.** An organization files a sealed document by the deadline. When the regulator opens it, auditors can verify that it wasn't altered or replaced.
 
-Data breach notifications, safety incidents, or infrastructure failures submitted via CSVS provide cryptographic proof of timely reporting. Organizations can't quietly delay or suppress incident reports—any tampering is detectably.
+**Research pre-registration.** A registry or a journal can prove when a protocol or a result existed, without having been able to read it in the meantime.
 
-## The Technical Deep Dive
+**Sealed bids are not covered yet.** A single authority could open the bids as soon as they arrive, just like a dishonest custodian with a paper envelope. That case needs several independent authorities, or time-lock encryption, and both are future work.
 
-For those interested in the cryptographic details:
+And if you only need permanent confidentiality, or immediate publication, you don't need CSVS. Ordinary encryption or a transparency log is enough.
 
-### Threat Model
+## The Technical Details
 
-CSVS assumes:
-- **Fully malicious infrastructure**: Complete control over application logic, databases, storage, hosting—with full admin privileges
-- **Semi-honest authority**: Performs decryption correctly but may be curious (doesn't collude with submitters to forge artifacts)
-- **Computational bounds**: Adversary cannot break cryptographic primitives
-- **Authentic key distribution**: Submitters have the real authority public key (via out-of-band distribution, certificate pinning, transparency logs, or threshold schemes)
+### Cryptography
 
-### Security Properties
+Version 6 is post-quantum throughout, with NIST standards:
 
-CSVS provides formal guarantees:
+- **HPKE with ML-KEM-768 and AES-256-GCM** to seal the report
+- **ML-DSA-65** for every signature: researcher, platform, authority and witnesses
+- **SHA3-256** for hashes and commitments
 
-1. **Confidentiality / Backend Blindness**: Follows from IND-CCA security of ML-KEM, PRF security of HKDF, and IND-CCA security of AES-GCM. The advantage of any polynomial-time adversary is bounded by 2<sup>-128</sup> + negl(λ) — negligible in practice.
+The proofs start from standard assumptions about these primitives and don't use random oracles.
 
-2. **Integrity**: Payload modification detected via collision-resistant hashing (SHA3-256). Breaking integrity requires finding a SHA3-256 collision.
+Three design decisions are worth explaining:
 
-3. **Authenticity & Non-Repudiation**: Digital signatures (ECDSA or ML-DSA) bind submitters to their transcripts. Forgery requires breaking EUF-CMA security.
+**The commitment is blinded.** Publishing the plain hash of a document isn't safe when there are few possible contents. If a file can only say "approved" or "rejected", anyone can compute both hashes and compare. CSVS mixes in a secret random value that is revealed only together with the content.
 
-4. **Temporal Ordering**: Optimized hash chaining (hashing payload hashes instead of full payloads) provides state-transition integrity with ~0.4 µs overhead per link.
+**The signature covers everything.** No component of the package is left unsigned. If something doesn't match, it was changed after the researcher signed it.
 
-5. **Context Binding**: Structured transcripts with AEAD Additional Authenticated Data prevent cross-protocol attacks and replay attacks.
+**Fields can be opened separately.** The program can reveal the affected product and the type of weakness while the details stay sealed.
 
-### The Padding Requirement
+### Size
 
-A subtle but critical detail: ciphertext length in AES-GCM reveals plaintext size. A 1 KB vulnerability report produces a noticeably different artifact than a 100 KB report.
+The length of an encrypted message reveals the length of the original. That's why every report is padded to a multiple of 4 KiB (16 KiB above 100 KiB). A 1 KB report and a 3 KB one look the same.
 
-CSVS mandates **client-side padding** to fixed block sizes (4 KB for typical payloads, 16 KB for large ones). The original length is stored in the transcript for unambiguous depadding after decryption.
-
-This eliminates metadata leakage while introducing negligible overhead (~0.1% computation, less than 4 KB average storage per artifact).
+Post-quantum signatures are large, so there's a fixed cost of 4,724 bytes per report. A 5 KiB report ends up taking 12,916 bytes. For documents it's reasonable; for millions of tiny messages it isn't.
 
 ### Performance
 
-Benchmarks on Apple M4 (1000 runs):
+Median times measured with the reference implementation, on two virtual cores of a 2.1 GHz Xeon:
 
-<table>
-<thead>
-<tr>
-<th>Payload Size</th>
-<th>Generation</th>
-<th>Verification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 KB</td>
-<td>2.0 ± 0.1 ms</td>
-<td>1.2 ± 0.0 ms</td>
-</tr>
-<tr>
-<td>10 KB</td>
-<td>2.1 ± 0.1 ms</td>
-<td>1.2 ± 0.0 ms</td>
-</tr>
-<tr>
-<td>100 KB</td>
-<td>2.2 ± 0.1 ms</td>
-<td>1.3 ± 0.0 ms</td>
-</tr>
-</tbody>
-</table>
+| Report size | Seal | Seal, keeping proof | Platform checks | Open | Verify |
+| --- | --- | --- | --- | --- | --- |
+| 1 KiB | 0.42 ms | 4.13 ms | 0.15 ms | 0.18 ms | 0.19 ms |
+| 10 KiB | 0.47 ms | 4.31 ms | 0.16 ms | 0.17 ms | 0.20 ms |
+| 100 KiB | 1.09 ms | 5.74 ms | 0.43 ms | 0.48 ms | 0.69 ms |
 
-Generation time is dominated by key encapsulation (~1.5 ms for ECDH in the prototype; ML-KEM is faster at ~30 µs). Performance scales independently of payload size due to optimized hash chaining.
+"Keeping proof" means the researcher saves the random values that let them refute a false rejection. It takes longer because that step runs in pure Python.
 
-## How CSVS Differs From Related Work
+## What CSVS Doesn't Do
 
-### vs. Certificate Transparency (CT)
+- It can't prevent the substitution of the authority's key, only record it.
+- It can't detect an authority that reads or leaks before the agreed date.
+- It doesn't decide whether two reports are duplicates, how severe a bug is, or how much it's worth.
+- It doesn't force anyone to act. If the program stays silent, CSVS proves it, but it doesn't publish the report on its behalf.
+- It doesn't hide metadata: how many reports a program receives, when, and under which keys.
+- It doesn't let the platform search, filter spam or triage. A blind backend is blind for useful things too, and that's its real cost.
 
-CT uses append-only Merkle logs under a **semi-trusted operator model**. CSVS assumes **fully malicious infrastructure** and provides post-hoc verification without trusting logs.
+About the 2022 incident, I want to be precise. That employee's job was to read reports. If the program delegates triage to the same people, CSVS wouldn't have stopped them from reading. It would have protected the reports from everyone else at the platform and from a breach, and it would have proved who reported first.
 
-### vs. Commit-Reveal Schemes
+## Try It
 
-Traditional commit-reveal uses logical phases but doesn't guarantee backend blindness. CSVS uses **hybrid encryption by construction**—the infrastructure is cryptographically blind, not just logically separated.
+The reference implementation is called `csvs-seal`. It's written in Python and published under the MIT license:
 
-### vs. Verifiable Delay Functions (VDFs)
+```bash
+git clone https://github.com/juanrodriguezmonti/csvs
+cd csvs
+pip install .
 
-VDFs enforce disclosure after computational delay with high overhead. CSVS provides **relative temporal ordering** with low overhead (~microseconds per link) but doesn't guarantee absolute time delays.
+csvs-seal demo          # the complete disclosure story, offline
+csvs-seal attack-demo   # every attack in the paper, run live
+csvs-seal matrix        # 728 combinations of honest and dishonest behavior
+```
 
-### vs. Blockchain Commitments
+The last command combines 7 behaviors of the researcher, 8 of the platform and 13 of the program, and checks that the judge never blames someone who did the right thing. All 728 pass. It's a test of the code, not a proof; the proofs are in the paper.
 
-Blockchains provide public verifiability but typically don't include confidentiality mechanisms or structured verification protocols. CSVS can use blockchain anchoring (or other witness substrates) for witnessing, combined with hybrid encryption for confidentiality.
+It's a research implementation. Nobody has audited it, so don't use it yet for reports that matter.
 
-The key distinction: CSVS is designed specifically for the **fully adversarial infrastructure** threat model, which is increasingly realistic given breach statistics and insider threats.
+## What Changed Since the First Version
 
-## Limitations and Non-Goals
+This post originally described version 2 of the paper, from January 2026. If you read it back then, these are the main differences:
 
-CSVS is powerful but not a silver bullet:
+- **Accountability.** The judge, the deadlines and the witnessed public record are new.
+- **The authority is trusted less.** Before, it was assumed to decrypt correctly. Now, a false rejection or a silence has consequences.
+- **A timestamp is not a publication.** Earlier versions treated them as the same thing. A timestamp proves that something existed, but not that it was published, and it can't prove that something is missing.
+- **Post-quantum signatures and standard encryption (HPKE)** replaced the earlier construction. The performance figures from January came from a prototype with classical cryptography and no longer apply.
+- **The cost estimates for blockchain anchoring are gone**, because I had no solid source for them.
 
-### What CSVS Doesn't Prevent
+Version 6 also fixes an error in version 5 that I find instructive: anybody could hand in false evidence and get an honest researcher blamed. It had survived a written proof, the tests and a table of attacks. All three asked what a dishonest party would do, and none asked who hands the evidence to the judge.
 
-- **Metadata leakage**: Submission timing, traffic patterns, and coarse-grained size information (despite padding) may leak
-- **Side-channel attacks**: Network-level analysis or timing attacks require separate mitigations
-- **Authority compromise**: If the authority's private key is compromised, all confidentiality is lost (mitigated by threshold authorities or forward-secure KEMs)
-- **Key substitution**: If the infrastructure can substitute the authority's public key undetected, Backend Blindness breaks (requires authentic key distribution)
+Artifacts from different versions don't interoperate. The full history is in the [changelog](https://github.com/juanrodriguezmonti/csvs/blob/main/CHANGELOG.md).
 
-### Scalability Considerations
+## Paper and Code
 
-For applications with millions of artifacts, hash chain verification scales O(n). Merkle tree variants can reduce this to O(log n) at the cost of protocol complexity.
+- **Paper, version 6** (December 2026): *Cryptographically Self-Verifying Systems: Backend-Blind Verifiability in Adversarial Environments*. [doi:10.5281/zenodo.25845994](https://doi.org/10.5281/zenodo.25845994)
+- **Code**: [github.com/juanrodriguezmonti/csvs](https://github.com/juanrodriguezmonti/csvs)
 
-### The Authority Trust Assumption
+To go deeper into the ideas CSVS builds on:
 
-CSVS assumes a **semi-honest authority** that decrypts correctly. Modeling a fully malicious authority requires fundamentally different mechanisms (threshold decryption, distributed trust) and is outside the current scope.
+- Haber and Stornetta (1991), *How to time-stamp a digital document*
+- Küsters, Truderung and Vogt (2010), on accountability in cryptographic protocols
+- [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162), Certificate Transparency
+- [RFC 9180](https://www.rfc-editor.org/rfc/rfc9180), Hybrid Public Key Encryption
+- [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) (ML-KEM) and [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) (ML-DSA)
 
-This is a deliberate design choice: many real-world scenarios have a natural disclosure authority (security coordinators, regulators, journal editors) where the infrastructure—not the authority—is the primary threat.
-
-## Getting Started
-
-I've released a complete reference implementation on GitHub with full test coverage. The repository includes:
-
-- Protocol specification and security proofs
-- Python implementation using the `cryptography` library
-- Benchmarks and attack simulations
-- Integration examples for vulnerability disclosure, regulatory filing, and research integrity use cases
-
-The paper is available on Zenodo (two versions published) and has been submitted to major security conferences.
-
-**Repository**: [GitHub Repository](https://github.com/juanmonti/csvs)  
-**Paper (Zenodo)**: [DOI: 10.5281/zenodo.18371761](https://doi.org/10.5281/zenodo.18371761)  
-**Contact**: rmontijuan@gmail.com
-
-## Why This Matters Now
-
-We're at an inflection point. Digital infrastructure mediates increasingly critical processes—financial systems, healthcare records, democratic institutions, scientific knowledge. The traditional security model—"trust but verify"—has been inverted to "verify because we can't trust."
-
-CSVS shows that high-stakes processes can rely on **cryptographic evidence instead of institutional trust**, even when the infrastructure is fully compromised. It's a shift from "securing the infrastructure" to "not needing to secure it."
-
-The question isn't whether we should stop trusting our infrastructure. History has already answered that. The question is: what do we build when we accept that the backend might be the adversary?
-
-CSVS is one answer. It demonstrates that verifiability and confidentiality need not rely on trusting operational infrastructure, even in adversarial deployment environments.
-
-The real work begins now: production deployments, user studies, real-world stress testing. If you're working on vulnerability disclosure platforms, regulatory systems, research registries, or any high-stakes digital process, I'd love to hear from you.
-
-Because the next breach isn't a matter of if—it's when. And when it happens, wouldn't you rather have systems that don't depend on trust in the first place?
-
----
-
-**Juan Rodríguez Monti**  
-Independent Security Researcher  
-Junín, Buenos Aires, Argentina
-
-*Special thanks to the cryptography and security research communities for foundational work on commitment schemes, transparency mechanisms, and verifiable computation. This work builds on decades of research in applied cryptography.*
-
----
-
-## Further Reading
-
-- Full paper: "Cryptographically Self-Verifying Systems: Backend-Blind Verifiability in Adversarial Environments" (January 2026)
-- Haber & Stornetta (1991): "How to time-stamp a digital document"
-- RFC 6962: Certificate Transparency
-- Boneh et al. (2018): "Verifiable Delay Functions"
-- NIST FIPS 203: ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)
-
-## Comments and Discussion
-
-I'm actively seeking feedback, especially from:
-- Security researchers working on disclosure coordination
-- Cryptographers interested in applied protocol design
-- Platform operators considering trust-minimized architectures
-- Regulators and compliance professionals
-- Anyone building high-stakes digital systems
-
-Let's discuss in the comments or reach out directly at rmontijuan@gmail.com. This is an evolving research area, and community input is invaluable.
-
----
-
-**Note**: I'm currently developing a library and CLI tool for CSVS that will be released soon. Stay tuned for updates!
+If you work on disclosure platforms, regulatory systems or applied cryptography, I'd like to know what you think, especially if you find a hole in it. Write to me at [rmontijuan@gmail.com](mailto:rmontijuan@gmail.com).

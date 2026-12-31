@@ -30,6 +30,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <h1>{post.title}</h1>
         <p className="meta mb-8 mt-2">
           <time dateTime={post.date}>{formatDate(post.date)}</time>, {post.readingTime}
+          {post.updated && (
+            <>
+              . Updated <time dateTime={post.updated}>{formatDate(post.updated)}</time>
+            </>
+          )}
         </p>
         {post.excerpt && <p className="mb-8 text-xl italic leading-relaxed">{post.excerpt}</p>}
 
@@ -74,6 +79,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       description: post.excerpt ?? post.description,
       type: "article",
       publishedTime: post.date,
+      modifiedTime: post.updated,
       authors: ["Juan Rodriguez Monti"],
     },
     twitter: {

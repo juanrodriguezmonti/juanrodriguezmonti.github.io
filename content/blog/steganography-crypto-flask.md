@@ -1,225 +1,238 @@
 ---
 title: "Steganography & Cryptography: Hiding Encrypted Messages in Images with Python and Flask"
 date: "2024-06-17"
+updated: "2026-12-31"
 description: "A practical guide to combining steganography and public-key cryptography to hide and retrieve encrypted messages in images, using Python and Flask."
-author: "Juan Rodriguez Monti"
 ---
 
-# Steganography & Cryptography: Hiding Encrypted Messages in Images with Python and Flask
+![Illustration of a padlock on a laptop screen](/cover1_stego.png)
 
-![Stego Image Example 1](/cover1_stego.png)
-
-This article is a work in progress effort. In this space, we explore how to combine steganography and public-key cryptography to securely hide and retrieve messages inside images. This approach is useful for secure communications, watermarking, digital signatures, or simply for fun. We'll use Python for the core logic and Flask to provide a simple web interface.
-
----
+In this article we combine steganography and public-key cryptography to hide messages inside images and get them back. It's useful for covert communication, for understanding how both techniques work, or simply for fun. We'll use Python for the core logic and Flask to provide a simple web interface.
 
 ## 1. Introduction: Why Combine Steganography and Cryptography?
 
-Steganography is the practice of hiding information within other non-secret data, such as embedding a message inside an image. Cryptography, on the other hand, is the science of encrypting information so that only authorised parties can read it. By combining both, we can hide an encrypted message in an image, making it both invisible and unreadable without the right keys.
+Steganography is the practice of hiding information within other non-secret data, such as embedding a message inside an image. Cryptography, on the other hand, transforms information so that only authorized parties can read it. By combining both, we get a message that isn't visible at first sight and that can't be read, if someone finds it, without the right key.
 
 **Real-world applications:**
-- Secure communication in hostile environments
-- Digital watermarking and copyright protection
-- Tamper-proof audit trails
-- Secure key exchange
-- Covert channels for secure communications
+- Covert channels, where the existence of the message must go unnoticed
+- Carrying metadata inside an image without changing how it looks
+- Capture the Flag challenges and forensic training
 
----
+It is not a good fit for copyright watermarks. The technique we'll use disappears as soon as the image is resized or converted to JPEG.
 
 ## 2. Generating Keys and Encrypting a Message
 
-We'll use RSA (public/private key) encryption. First, let's generate keys and encrypt a message. This ensures that even if the hidden message is found, it cannot be read without the private key.
+RSA can only encrypt very short messages: 190 bytes with a 2048-bit key and OAEP with SHA-256. The usual solution is **hybrid encryption**. We encrypt the message with a random AES key, and use RSA only to protect that key.
 
-```python
-from cryptography.hazmat.primitives.asymmetric import rsa, padding
-from cryptography.hazmat.primitives import serialization, hashes
+```python showLineNumbers title="stego/crypto.py"
+import os
 
-# Generate RSA keys
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+OAEP = padding.OAEP(
+    mgf=padding.MGF1(algorithm=hashes.SHA256()),
+    algorithm=hashes.SHA256(),
+    label=None,
+)
+
+
 def generate_keys():
-    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    public_key = private_key.public_key()
-    return private_key, public_key
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+    return private_key, private_key.public_key()
 
-# Save/load keys for reuse
-def save_private_key(private_key, filename):
-    with open(filename, 'wb') as f:
-        f.write(private_key.private_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PrivateFormat.PKCS8,
-            encryption_algorithm=serialization.NoEncryption()
-        ))
 
-def save_public_key(public_key, filename):
-    with open(filename, 'wb') as f:
-        f.write(public_key.public_bytes(
-            encoding=serialization.Encoding.PEM,
-            format=serialization.PublicFormat.SubjectPublicKeyInfo
-        ))
-
-# Encrypt a message with the public key
-def encrypt_message(message: str, public_key) -> bytes:
-    return public_key.encrypt(
-        message.encode(),
-        padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+def save_private_key(private_key, filename: str, password: bytes) -> None:
+    pem = private_key.private_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PrivateFormat.PKCS8,
+        encryption_algorithm=serialization.BestAvailableEncryption(password),
     )
+    with open(filename, "wb") as f:
+        f.write(pem)
+
+
+def load_private_key(filename: str, password: bytes):
+    with open(filename, "rb") as f:
+        return serialization.load_pem_private_key(f.read(), password)
+
+
+def encrypt_message(message: str, public_key) -> bytes:
+    key = AESGCM.generate_key(bit_length=256)
+    nonce = os.urandom(12)
+    ciphertext = AESGCM(key).encrypt(nonce, message.encode(), None)
+    return public_key.encrypt(key, OAEP) + nonce + ciphertext
+
+
+def decrypt_message(data: bytes, private_key) -> str:
+    size = private_key.key_size // 8
+    key = private_key.decrypt(data[:size], OAEP)
+    nonce, ciphertext = data[size : size + 12], data[size + 12 :]
+    return AESGCM(key).decrypt(nonce, ciphertext, None).decode()
+```
+
+AES-GCM also detects changes: if a single bit of the ciphertext is modified, decryption fails. What it doesn't prove is **who** wrote the message, because anyone with the public key can encrypt. For that you need a signature.
+
+**Tip:** Never share your private key or store it in a repository. That's why the function above only saves it protected with a password.
+
+## 3. Hiding the Encrypted Message in an Image
+
+We'll use `Pillow` and `NumPy` to replace the least significant bit (LSB) of each color value. A red of 200 becomes at most 201, a difference the eye can't see. The first 32 bits store the length of the message, so whoever extracts it doesn't need to know it in advance.
+
+```python showLineNumbers title="stego/lsb.py"
+import numpy as np
+from PIL import Image
+
+HEADER = 4  # bytes that store the length
+
+
+def hide_data(image: Image.Image, data: bytes) -> Image.Image:
+    pixels = np.array(image.convert("RGB"))
+    flat = pixels.reshape(-1)
+
+    payload = len(data).to_bytes(HEADER, "big") + data
+    bits = np.unpackbits(np.frombuffer(payload, dtype=np.uint8))
+    if bits.size > flat.size:
+        raise ValueError("The message is too large for this image")
+
+    # 0xFE keeps the seven upper bits and clears the last one
+    flat[: bits.size] = (flat[: bits.size] & 0xFE) | bits
+    return Image.fromarray(pixels)
+
+
+def extract_data(image: Image.Image) -> bytes:
+    flat = np.array(image.convert("RGB")).reshape(-1)
+
+    def read(start: int, count: int) -> bytes:
+        bits = flat[start * 8 : (start + count) * 8] & 1
+        return np.packbits(bits).tobytes()
+
+    length = int.from_bytes(read(0, HEADER), "big")
+    if (HEADER + length) * 8 > flat.size:
+        raise ValueError("This image has no hidden message")
+    return read(HEADER, length)
+```
+
+**Security note:** Save the result in a lossless format such as PNG. LSB steganography can be detected with statistical analysis, especially when the message fills a good part of the image.
+
+## 4. The Whole Process
+
+```python showLineNumbers title="example.py"
+from PIL import Image
+
+from stego.crypto import decrypt_message, encrypt_message, generate_keys
+from stego.lsb import extract_data, hide_data
 
 private_key, public_key = generate_keys()
-secret = "This is a top secret message!"
-encrypted = encrypt_message(secret, public_key)
+
+# Sender: only needs the public key
+encrypted = encrypt_message("This is a top secret message!", public_key)
+hide_data(Image.open("cover.png"), encrypted).save("cover_stego.png")
+
+# Receiver: needs the private key
+hidden = extract_data(Image.open("cover_stego.png"))
+print(decrypt_message(hidden, private_key))
 ```
 
-**Tip:** Always keep your private key secure. Never share it or store it in public repositories.
+![Illustration of a padlock over an image that dissolves into binary code](/cover2_stego.png)
 
----
+## 5. Serving with Flask
 
-## 3. Hiding the Encrypted Message in an Image (Steganography)
+A small Flask application makes the process accessible to non-technical users. Think about where it runs: the server sees the message in plain text and holds the private key, so this version is meant for your own machine.
 
-We'll use the `Pillow` library to manipulate images and hide the encrypted message in the least significant bits (LSB) of the image pixels. This is a classic but effective technique for hiding binary data in images.
-
-```python
-from PIL import Image
-import numpy as np
-
-def hide_data_in_image(image_path, data_bytes, output_path):
-    img = Image.open(image_path)
-    arr = np.array(img)
-    flat = arr.flatten()
-    bits = ''.join(f'{byte:08b}' for byte in data_bytes)
-    if len(bits) > len(flat):
-        raise ValueError("Data too large for image!")
-    for i, bit in enumerate(bits):
-        flat[i] = (flat[i] & ~1) | int(bit)
-    arr2 = flat.reshape(arr.shape)
-    img2 = Image.fromarray(arr2)
-    img2.save(output_path)
-
-# Example usage:
-hide_data_in_image('public/cover1.png', encrypted, 'public/cover1_stego.png')
-```
-
-**Security note:** LSB steganography is not foolproof. It can be detected by statistical analysis or if the image is recompressed. For higher security, use lossless formats (PNG) and consider adding noise or using more advanced algorithms.
-
----
-
-## 4. Retrieving and Decrypting the Message
-
-Now, let's extract the hidden data and decrypt it. This process reverses the LSB embedding and then uses the private key to recover the original message.
-
-```python
-def extract_data_from_image(image_path, num_bytes):
-    img = Image.open(image_path)
-    arr = np.array(img)
-    flat = arr.flatten()
-    bits = [str(flat[i] & 1) for i in range(num_bytes * 8)]
-    bytes_out = [int(''.join(bits[i:i+8]), 2) for i in range(0, len(bits), 8)]
-    return bytes(bytes_out)
-
-from cryptography.hazmat.primitives.asymmetric import padding
-from cryptography.hazmat.primitives import hashes
-
-def decrypt_message(encrypted_bytes, private_key):
-    return private_key.decrypt(
-        encrypted_bytes,
-        padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
-    ).decode()
-
-# Example usage:
-retrieved = extract_data_from_image('public/cover1_stego.png', len(encrypted))
-message = decrypt_message(retrieved, private_key)
-print(message)
-```
-
-**Variant:** You can also add a header to the hidden data to store the length of the message, so you don't need to know it in advance.
-
----
-
-![Stego Image Example 2](/cover2_stego.png)
-
----
-
-## 5. Serving with Flask (Optional Web Interface)
-
-You can create a simple Flask app to upload an image, hide a message, and download the result. This makes the process accessible to non-technical users and enables automation.
-
-```python
-from flask import Flask, request, send_file, jsonify
+```python showLineNumbers title="web.py"
 import io
+import os
+
+from cryptography.exceptions import InvalidTag
+from flask import Flask, jsonify, request, send_file
+from PIL import Image, UnidentifiedImageError
+
+from stego.crypto import decrypt_message, encrypt_message, load_private_key
+from stego.lsb import extract_data, hide_data
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB
 
-@app.route('/hide', methods=['POST'])
+private_key = load_private_key("private.pem", os.environ["KEY_PASSWORD"].encode())
+
+
+@app.post("/hide")
 def hide():
-    image = request.files['image']
-    message = request.form['message']
-    # ... (encrypt and hide message as above)
-    # Return the stego image as a download
-    return send_file(io.BytesIO(stego_bytes), mimetype='image/png', as_attachment=True, download_name='stego.png')
+    try:
+        image = Image.open(request.files["image"].stream)
+        data = encrypt_message(request.form["message"], private_key.public_key())
+        result = hide_data(image, data)
+    except (UnidentifiedImageError, ValueError) as error:
+        return jsonify(error=str(error)), 400
 
-@app.route('/reveal', methods=['POST'])
+    output = io.BytesIO()
+    result.save(output, format="PNG")
+    output.seek(0)
+    return send_file(
+        output,
+        mimetype="image/png",
+        as_attachment=True,
+        download_name="stego.png",
+    )
+
+
+@app.post("/reveal")
 def reveal():
-    image = request.files['image']
-    # ... (extract and decrypt message)
-    return jsonify({'message': message})
-
-if __name__ == '__main__':
-    app.run(debug=True)
+    try:
+        data = extract_data(Image.open(request.files["image"].stream))
+        return jsonify(message=decrypt_message(data, private_key))
+    except (UnidentifiedImageError, ValueError, InvalidTag):
+        return jsonify(error="No readable message in this image"), 400
 ```
 
-**Tip:** Always validate and sanitise user input in web applications. Never trust uploaded files blindly.
+Create the key once with `generate_keys` and `save_private_key`, and start the application with `flask --app web run`. Don't use `debug=True` outside your machine: Flask's debugger lets whoever reaches it run code.
 
-![Flask Stego UI Example](/flask_stego_ui.png)
+The two endpoints are all a simple form like this one needs:
 
----
+![Mockup of a form with an image field, a message field, and buttons to hide and reveal](/flask_stego_ui.png)
 
 ## 6. Best Practices and Security Considerations
 
-- Use lossless image formats (PNG) to avoid data loss.
-- Never store or transmit private keys insecurely.
-- Consider encrypting the image itself for extra security.
-- Be aware of steganalysis tools that can detect hidden data.
-- For production, use established libraries and audit your code.
-
----
+- Use lossless image formats (PNG) to avoid losing the message.
+- Don't publish the original image: comparing both reveals the change immediately.
+- Keep the message small compared to the image.
+- Sign the message if the receiver needs to know who wrote it.
+- Never store or transmit private keys unprotected.
 
 ## 7. Frequently Asked Questions (FAQ)
 
 **Q: Can I use JPEG images?**  
-A: Not recommended. JPEG compression destroys hidden data. Use PNG or BMP.
+A: As the source, yes. The result has to be PNG or BMP, because JPEG compression destroys the hidden data. Many social networks and messaging apps recompress images, with the same effect.
 
 **Q: How much data can I hide?**  
-A: Roughly one bit per pixel channel. For a 400x300 RGB image, about 45 KB.
+A: One bit per color value, three per pixel. A 400x300 image holds 45,000 bytes, minus about 420 for the header and the encryption.
 
 **Q: Is this method undetectable?**  
-A: No. LSB steganography can be detected by statistical analysis. For high-stakes use, combine with other obfuscation techniques.
+A: No. Encryption protects the content, but statistical analysis can reveal that there is something hidden.
 
 **Q: Can I use other encryption algorithms?**  
-A: Yes. You can use AES for symmetric encryption, or hybrid approaches for larger messages.
-
----
+A: Yes. X25519 with an authenticated cipher gives you the same scheme with much smaller keys, which matters when every byte counts.
 
 ## 8. Further Resources
 
 - [cryptography Python library](https://cryptography.io/)
 - [Pillow (PIL) documentation](https://pillow.readthedocs.io/en/stable/)
-- [Steganography Wikipedia](https://en.wikipedia.org/wiki/Steganography)
+- [Steganography on Wikipedia](https://en.wikipedia.org/wiki/Steganography)
 - [OWASP Cryptographic Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
-
----
 
 ## 9. Glossary
 
 - **Steganography:** Hiding information within other non-secret data.
-- **Cryptography:** Securing information by transforming it so only authorised parties can read it.
+- **Cryptography:** Transforming information so only authorized parties can read it.
 - **LSB (Least Significant Bit):** The lowest bit in a byte, often used for hiding data in images.
-- **RSA:** A public-key cryptography algorithm.
+- **RSA:** A public-key algorithm. Here it only protects the AES key.
+- **AES-GCM:** A symmetric cipher that also detects changes in the data.
 - **Flask:** A lightweight Python web framework.
-
----
 
 ## 10. Conclusion
 
-By combining cryptography and steganography, you can securely hide and transmit sensitive information in plain sight. This approach is practical for secure communications, watermarking, or even digital signatures. The code here can be extended for larger files, different encryption algorithms, or more advanced web interfaces.
+Cryptography hides what the message says, and steganography hides that there is a message. Together they complement each other well, as long as you remember which one protects you: if the message is found, all the security depends on the encryption and on how you keep your key.
 
----
-
-*All images in this article were generated for demonstration purposes.* 
+*All images in this article were generated for demonstration purposes.*

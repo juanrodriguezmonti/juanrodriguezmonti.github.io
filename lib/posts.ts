@@ -8,6 +8,8 @@ export type Post = {
   slug: string
   title: string
   date: string
+  /** Last revision, when it changed after publication */
+  updated?: string
   description?: string
   excerpt?: string
   draft: boolean
@@ -19,8 +21,7 @@ function readPost(file: string): Post {
   const slug = path.basename(file, '.md')
   const { data, content } = matter(fs.readFileSync(path.join(POSTS_DIR, file), 'utf8'))
 
-  // YAML turns an unquoted 2025-05-21 into a Date, a quoted one stays a string.
-  const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date ?? '')
+  const date = toDay(data.date)
 
   if (!data.title || Number.isNaN(Date.parse(date))) {
     throw new Error(`content/blog/${file}: "title" and a valid "date" (YYYY-MM-DD) are required`)
@@ -32,12 +33,18 @@ function readPost(file: string): Post {
     slug,
     title: data.title,
     date,
+    updated: toDay(data.updated) || undefined,
     description: data.description,
     excerpt: data.excerpt,
     draft: data.draft === true,
     content: body,
     readingTime: `${Math.ceil(body.split(/\s+/).length / 200)} min read`,
   }
+}
+
+/** YAML turns an unquoted 2025-05-21 into a Date, a quoted one stays a string. */
+function toDay(value: unknown) {
+  return value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '')
 }
 
 /** The page already prints the title, so a leading "# Same title" would show it twice. */

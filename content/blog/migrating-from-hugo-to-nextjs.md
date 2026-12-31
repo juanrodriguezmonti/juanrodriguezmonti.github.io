@@ -1,6 +1,7 @@
 ---
 title: "From Hugo to Next.js: A Journey of Modernizing My Personal Blog"
 date: "2025-05-31"
+updated: "2026-12-31"
 description: "A detailed account of migrating my personal blog from Hugo to a custom Next.js solution, including MDX support, GitHub Actions deployment, and modern development practices"
 ---
 
@@ -21,7 +22,7 @@ Hugo is an excellent static site generator, but I had several reasons for wantin
 
 I chose to build my new blog with:
 
-- **Next.js 14**: For its excellent static site generation capabilities and developer experience
+- **Next.js 15**: For its excellent static site generation capabilities and developer experience
 - **MDX**: For enhanced content authoring with React components
 - **Tailwind CSS**: For styling
 - **GitHub Actions**: For automated builds and deployments
@@ -115,9 +116,9 @@ jobs:
         uses: actions/checkout@v4
       
       - name: Setup pnpm
-        uses: pnpm/action-setup@v2
+        uses: pnpm/action-setup@v4
         with:
-          version: 8
+          version: 9
           run_install: false
       
       - name: Setup Node
@@ -127,7 +128,7 @@ jobs:
           cache: 'pnpm'
       
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
       
       - name: Build
         run: pnpm build
@@ -160,7 +161,7 @@ This workflow:
 
 ## Repository Structure
 
-A key aspect of this setup is maintaining both the source code and the built site in the same repository. The structure looks like this:
+The repository only holds the source: content, code and the workflow. The structure looks like this:
 
 ```
 /
@@ -169,9 +170,9 @@ A key aspect of this setup is maintaining both the source code and the built sit
 │       └── deploy.yml
 ├── content/
 │   └── blog/
-├── src/
-│   ├── app/
-│   └── components/
+├── app/           # Pages
+├── components/
+├── lib/
 ├── out/           # Built site (gitignored)
 ├── public/
 └── package.json
@@ -187,7 +188,7 @@ The `out/` directory is gitignored but gets built and deployed through GitHub Ac
 
 With the new setup, I can use React components directly in my content. Here's an example of a custom component I created for code blocks:
 
-```jsx showLineNumbers title="src/components/CodeBlock.jsx"
+```jsx showLineNumbers title="components/CodeBlock.jsx"
 export function CodeBlock({ children, language }) {
   return (
     <div className="relative">
@@ -213,12 +214,12 @@ console.log(hello);
 
 ## Performance Optimizations
 
-The new setup includes several performance optimizations:
+Performance comes mostly from serving static files:
 
 1. **Static Generation**: All pages are pre-rendered at build time
-2. **Image Optimization**: Next.js's built-in image optimization
+2. **Images**: These have to be resized and compressed by hand. Next.js's built-in optimization needs a server, so a static export turns it off (`unoptimized: true`)
 3. **Code Splitting**: Automatic code splitting for better load times
-4. **CSS Optimization**: Tailwind's purge feature removes unused styles
+4. **CSS Optimization**: Tailwind only generates the styles the site uses
 
 ## Migration Process
 
@@ -236,16 +237,15 @@ The new setup provides several advantages:
 
 1. **Better Developer Experience**: Hot reloading, TypeScript support, and modern tooling
 2. **Enhanced Content Creation**: MDX allows for more interactive content
-3. **Improved Performance**: Better optimization and faster load times
-4. **Easier Maintenance**: More straightforward debugging and updates
-5. **Future-Proof**: Access to the latest web development features
+3. **Easier Maintenance**: More straightforward debugging and updates
+4. **One Language**: Pages, components and configuration are all JavaScript or TypeScript
 
 ## Challenges and Solutions
 
 The migration wasn't without challenges:
 
 1. **Build Time**: Next.js builds can be slower than Hugo
-   - Solution: Optimized the build process and used pnpm for faster installations
+   - Solution: Used pnpm and cached its packages in GitHub Actions
 
 2. **Learning Curve**: Moving from Hugo's templating to React components
    - Solution: Created reusable components and documented patterns
@@ -255,18 +255,20 @@ The migration wasn't without challenges:
 
 ## Future Improvements
 
-I'm planning several improvements:
+When I published this post, my list was content search, analytics, comments and an RSS feed.
 
-1. **Content Search**: Implementing a search feature
-2. **Dark Mode**: Adding theme support
-3. **Analytics**: Better tracking of content performance
-4. **Comments**: Adding a commenting system
-5. **RSS Feed**: Implementing an RSS feed for subscribers
+**Update, December 2026.** The site is still built with Next.js and deployed the same way, but I simplified how I write:
+
+- Articles are now plain Markdown instead of MDX. In MDX a stray `<` or `{` in the text breaks the build, and I was hardly using components. The few interactive pieces are inserted with a tag on its own line.
+- I edit them in the browser with [Sveltia CMS](https://sveltiacms.app/), which saves each article as a commit in the repository. There's no database.
+- There is an [RSS feed](/feed.xml).
+
+Search and comments are still pending.
 
 ## Conclusion
 
-The migration from Hugo to Next.js has been a significant improvement in my blogging workflow. The new setup provides more flexibility, better developer experience, and enhanced content capabilities. While the initial setup required more work than using Hugo, the long-term benefits make it worthwhile.
+The migration from Hugo to Next.js has been a significant improvement in my blogging workflow. The new setup provides more flexibility, better developer experience, and enhanced content capabilities. The initial setup required more work than Hugo, and Hugo still builds faster. If all you need is a blog, Hugo remains an excellent choice.
 
-The combination of Next.js, MDX, and GitHub Actions creates a powerful, maintainable, and scalable solution for personal blogging. I can now focus more on writing content and less on technical limitations.
+The combination of Next.js, MDX, and GitHub Actions works well for a personal blog that also needs a few custom pages. I can now focus more on writing content and less on technical limitations.
 
 If you're considering a similar migration, I hope this post provides valuable insights into the process and benefits. The key is to plan carefully, maintain good documentation, and take advantage of the modern web development ecosystem. 

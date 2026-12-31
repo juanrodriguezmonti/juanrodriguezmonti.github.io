@@ -29,6 +29,7 @@ collections:
     fields:
       - { name: title, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
+      - { name: updated, label: Updated, widget: datetime, type: date, format: YYYY-MM-DD, required: false, default: "", hint: "Optional. Set it when you correct an article after publishing it." }
       - { name: description, label: Description, widget: text, hint: "One or two sentences. Shown in the article list and in search results." }
       - { name: excerpt, label: Lead paragraph, widget: text, required: false, hint: "Optional. Shown large under the title." }
       - { name: draft, label: Draft, widget: boolean, default: false, required: false, hint: "Drafts are saved in the (public) repository but not published on the site." }

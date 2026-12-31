@@ -19,9 +19,9 @@ const gelasio = Gelasio({
 })
 
 export const metadata: Metadata = {
-  title: "Juan Rodriguez Monti - Engineering Leader",
+  title: "Juan Rodriguez Monti - Software and Offensive Security",
   description:
-    "Software Engineering Manager with 20+ years leading high-impact teams, cloud architecture, and scalable systems. Currently at RELP leading 10 engineers.",
+    "Software expert and offensive security researcher with 20+ years building, running and breaking systems. Founder of Deauty Labs and author of Complex Systems at Scale.",
   metadataBase: new URL(process.env.NODE_ENV === 'production' ? 'https://juanrodriguezmonti.github.io' : 'http://localhost:3000'),
   alternates: {
     types: { "application/rss+xml": "/feed.xml" },
@@ -30,18 +30,19 @@ export const metadata: Metadata = {
     icon: process.env.NODE_ENV === 'production' ? '/favicon.ico' : '/favicon.ico',
   },
   keywords: [
+    "Offensive Security",
+    "Penetration Testing",
     "Engineering Leadership",
     "Cloud Architecture",
     "AWS",
     "FastAPI",
     "Python",
     "Team Management",
-    "Software Engineering Manager",
   ],
   authors: [{ name: "Juan Rodriguez Monti" }],
   openGraph: {
-    title: "Juan Rodriguez Monti - Engineering Leader",
-    description: "Software Engineering Manager with 20+ years leading high-impact teams and cloud architecture",
+    title: "Juan Rodriguez Monti - Software and Offensive Security",
+    description: "Software expert and offensive security researcher with 20+ years building, running and breaking systems. Founder of Deauty Labs and author of Complex Systems at Scale.",
     url: process.env.NODE_ENV === 'production' ? 'https://juanrodriguezmonti.github.io' : 'http://localhost:3000',
     siteName: "Juan Rodriguez Monti",
     images: [
@@ -56,8 +57,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Juan Rodriguez Monti - Engineering Leader",
-    description: "Software Engineering Manager with 20+ years leading high-impact teams and cloud architecture",
+    title: "Juan Rodriguez Monti - Software and Offensive Security",
+    description: "Software expert and offensive security researcher with 20+ years building, running and breaking systems. Founder of Deauty Labs and author of Complex Systems at Scale.",
     images: ["/og-image.png"],
   }
 }

@@ -1,12 +1,11 @@
 ---
 title: "Implementing Observability in FastAPI Applications"
 date: "2025-05-24"
-description: "A comprehensive guide to implementing observability in FastAPI applications using OpenTelemetry, Prometheus, and Grafana"
+updated: "2026-12-31"
+description: "A practical guide to implementing observability in FastAPI applications using OpenTelemetry, Prometheus, and Grafana"
 ---
 
-# Implementing Observability in FastAPI Applications
-
-Modern applications require robust observability to understand their behavior, performance, and health. Let's explore how to implement comprehensive observability in FastAPI applications.
+Modern applications require robust observability to understand their behavior, performance, and health. Let's see how to add traces, metrics and logs to a FastAPI application.
 
 ## The Three Pillars of Observability
 
@@ -14,321 +13,219 @@ Modern applications require robust observability to understand their behavior, p
 2. **Traces**: Request flow through your system
 3. **Logs**: Detailed event records
 
-## Setting Up OpenTelemetry
+```bash
+pip install fastapi "sqlalchemy[asyncio]" structlog prometheus-fastapi-instrumentator \
+  opentelemetry-sdk opentelemetry-exporter-otlp-proto-grpc \
+  opentelemetry-instrumentation-fastapi opentelemetry-instrumentation-sqlalchemy
+```
 
-```python showLineNumbers title="app/telemetry/setup.py"
+## Tracing with OpenTelemetry
+
+The instrumentation libraries create a span for every request and every SQL query, so there is no need to write database spans by hand.
+
+```python showLineNumbers title="app/telemetry.py"
+from fastapi import FastAPI
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from sqlalchemy import Engine
 
-def setup_telemetry():
-    # Set up the tracer
-    tracer_provider = TracerProvider()
-    trace.set_tracer_provider(tracer_provider)
-    
-    # Configure the OTLP exporter
-    otlp_exporter = OTLPSpanExporter(
-        endpoint="http://jaeger:4317",
-        insecure=True
-    )
-    
-    # Add span processor
-    span_processor = BatchSpanProcessor(otlp_exporter)
-    tracer_provider.add_span_processor(span_processor)
-    
-    return tracer_provider
 
-# Initialize FastAPI with OpenTelemetry
-app = FastAPI()
-FastAPIInstrumentor.instrument_app(app)
+def setup_tracing(app: FastAPI, engine: Engine) -> None:
+    # The service name and the endpoint come from the environment:
+    # OTEL_SERVICE_NAME and OTEL_EXPORTER_OTLP_ENDPOINT
+    provider = TracerProvider()
+    provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
+    trace.set_tracer_provider(provider)
+
+    FastAPIInstrumentor.instrument_app(app, excluded_urls="health,metrics")
+    SQLAlchemyInstrumentor().instrument(engine=engine)
 ```
 
-## Prometheus Metrics Integration
+With an async engine, pass `engine.sync_engine`. Avoid adding query parameters to the spans: they often contain personal data.
 
-```python showLineNumbers title="app/metrics/prometheus.py"
-from prometheus_client import Counter, Histogram
+## Prometheus Metrics
+
+`prometheus-fastapi-instrumentator` already exposes `http_requests_total` and `http_request_duration_seconds`, so you only have to define your own business metrics. If you register another metric with one of those names, the two collide.
+
+```python showLineNumbers title="app/metrics.py"
+from fastapi import FastAPI
+from prometheus_client import Counter, Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
 
-# Define metrics
-REQUEST_COUNT = Counter(
-    "http_requests_total",
-    "Total HTTP requests",
-    ["method", "endpoint", "status"]
+ORDER_VALUE = Counter(
+    "order_value_usd_total",
+    "Total value of orders, in US dollars",
+    ["product_category"],
 )
 
-REQUEST_LATENCY = Histogram(
-    "http_request_duration_seconds",
-    "HTTP request latency",
-    ["method", "endpoint"]
+JOBS_IN_PROGRESS = Gauge(
+    "jobs_in_progress",
+    "Number of jobs being processed",
 )
 
-# Set up Prometheus instrumentation
-def setup_prometheus():
-    Instrumentator().instrument(app).expose(app)
 
-@app.middleware("http")
-async def track_requests(request: Request, call_next):
-    start_time = time.time()
-    response = await call_next(request)
-    duration = time.time() - start_time
-    
-    REQUEST_COUNT.labels(
-        method=request.method,
-        endpoint=request.url.path,
-        status=response.status_code
-    ).inc()
-    
-    REQUEST_LATENCY.labels(
-        method=request.method,
-        endpoint=request.url.path
-    ).observe(duration)
-    
-    return response
+def track_order(category: str, value: float) -> None:
+    ORDER_VALUE.labels(product_category=category).inc(value)
+
+
+def process_job(job) -> None:
+    with JOBS_IN_PROGRESS.track_inprogress():  # goes back down when it ends
+        job.run()
+
+
+def setup_metrics(app: FastAPI) -> None:
+    Instrumentator().instrument(app).expose(app, include_in_schema=False)
 ```
+
+The instrumentator labels requests with the route template (`/users/{user_id}`) and not with the real path. That matters: one label value per user would create millions of time series.
+
+If you run Uvicorn with several workers, each process has its own counters. Set up the [multiprocess mode](https://prometheus.github.io/client_python/multiprocess/) of the Prometheus client, or run one worker per container.
 
 ## Structured Logging
 
-```python showLineNumbers title="app/logging/middleware.py"
-import structlog
-from typing import Optional
+Each log line is a JSON object with the request ID and the trace ID, so you can go from a log to its trace.
 
-# Configure structlog
+```python showLineNumbers title="app/logs.py"
+import time
+import uuid
+
+import structlog
+from fastapi import FastAPI, Request
+from opentelemetry import trace
+
 structlog.configure(
     processors=[
-        structlog.processors.TimeStamper(fmt="iso"),
-        structlog.processors.JSONRenderer()
+        structlog.contextvars.merge_contextvars,
+        structlog.processors.add_log_level,
+        structlog.processors.TimeStamper(fmt="iso", utc=True),
+        structlog.processors.format_exc_info,
+        structlog.processors.JSONRenderer(),
     ]
 )
 
 logger = structlog.get_logger()
 
-class LoggingMiddleware:
-    async def __call__(
-        self,
-        request: Request,
-        call_next: RequestResponseEndpoint
-    ) -> Response:
-        start_time = time.time()
-        
-        # Extract request details
-        request_id = request.headers.get("X-Request-ID")
-        if not request_id:
-            request_id = str(uuid.uuid4())
-        
-        # Bind context
-        log = logger.bind(
+
+def setup_logging(app: FastAPI) -> None:
+    @app.middleware("http")
+    async def log_requests(request: Request, call_next):
+        request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        span = trace.get_current_span().get_span_context()
+
+        structlog.contextvars.clear_contextvars()
+        structlog.contextvars.bind_contextvars(
             request_id=request_id,
+            trace_id=format(span.trace_id, "032x"),
             method=request.method,
             path=request.url.path,
-            client_ip=request.client.host
         )
-        
+
+        start = time.perf_counter()
         try:
             response = await call_next(request)
-            duration = time.time() - start_time
-            
-            log.info(
-                "request_processed",
-                status_code=response.status_code,
-                duration=duration
-            )
-            
-            return response
-        except Exception as e:
-            log.error(
-                "request_failed",
-                error=str(e),
-                exc_info=True
-            )
+        except Exception:
+            logger.exception("request_failed")
             raise
-```
 
-## Custom Business Metrics
-
-```python showLineNumbers title="app/metrics/business.py"
-from prometheus_client import Counter, Gauge
-
-# Business metrics
-ACTIVE_USERS = Gauge(
-    "active_users_total",
-    "Number of active users"
-)
-
-ORDER_VALUE = Counter(
-    "order_value_total",
-    "Total value of orders",
-    ["product_category"]
-)
-
-class MetricsService:
-    def track_user_activity(self, user_id: str):
-        ACTIVE_USERS.inc()
-        
-    def track_order(self, category: str, value: float):
-        ORDER_VALUE.labels(
-            product_category=category
-        ).inc(value)
+        logger.info(
+            "request_processed",
+            status_code=response.status_code,
+            duration_ms=round((time.perf_counter() - start) * 1000, 2),
+        )
+        response.headers["X-Request-ID"] = request_id
+        return response
 ```
 
 ## Health Checks
 
-```python showLineNumbers title="app/health/checks.py"
-from typing import Dict, Any
+Use two endpoints. *Liveness* says the process is running; if it fails, the orchestrator restarts the container. *Readiness* says the service can take traffic, and it must return an error status when a dependency is down. If the database check were in the liveness probe, a database outage would restart every instance and make things worse.
 
-class HealthCheck:
-    async def check_database(self) -> Dict[str, Any]:
-        try:
-            await db.execute("SELECT 1")
-            return {
-                "database": {
-                    "status": "healthy",
-                    "latency_ms": await self.measure_db_latency()
-                }
-            }
-        except Exception as e:
-            return {
-                "database": {
-                    "status": "unhealthy",
-                    "error": str(e)
-                }
-            }
-    
-    async def check_redis(self) -> Dict[str, Any]:
-        try:
-            await redis.ping()
-            return {
-                "redis": {
-                    "status": "healthy",
-                    "connected_clients": await redis.info("clients")
-                }
-            }
-        except Exception as e:
-            return {
-                "redis": {
-                    "status": "unhealthy",
-                    "error": str(e)
-                }
-            }
+```python showLineNumbers title="app/health.py"
+from fastapi import APIRouter, Response
+from sqlalchemy import Engine, text
 
-@app.get("/health")
-async def health_check():
-    checker = HealthCheck()
-    return {
-        "status": "healthy",
-        "checks": {
-            **(await checker.check_database()),
-            **(await checker.check_redis())
-        },
-        "version": "1.0.0"
-    }
+
+def health_router(engine: Engine) -> APIRouter:
+    router = APIRouter(prefix="/health", include_in_schema=False)
+
+    @router.get("/live")
+    def live():
+        return {"status": "ok"}
+
+    @router.get("/ready")
+    def ready(response: Response):
+        try:
+            with engine.connect() as connection:
+                connection.execute(text("SELECT 1"))
+        except Exception:
+            response.status_code = 503
+            return {"status": "unavailable", "checks": {"database": "down"}}
+        return {"status": "ok", "checks": {"database": "up"}}
+
+    return router
 ```
 
-## Tracing Database Queries
+Don't return the exception text: it can reveal host names and credentials.
 
-```python showLineNumbers title="app/telemetry/database.py"
-from opentelemetry import trace
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
+## Putting It Together
 
-tracer = trace.get_tracer(__name__)
+```python showLineNumbers title="app/main.py"
+import os
 
-@event.listens_for(Engine, "before_cursor_execute")
-def before_cursor_execute(
-    conn, 
-    cursor, 
-    statement, 
-    parameters, 
-    context, 
-    executemany
-):
-    with tracer.start_as_current_span(
-        "database_query",
-        attributes={
-            "db.statement": statement,
-            "db.parameters": str(parameters)
-        }
-    ) as span:
-        return
-```
+from fastapi import FastAPI
+from sqlalchemy import create_engine
 
-## Grafana Dashboard Configuration
+from app.health import health_router
+from app.logs import setup_logging
+from app.metrics import setup_metrics
+from app.telemetry import setup_tracing
 
-```json showLineNumbers title="grafana/dashboards/fastapi.json"
-{
-  "dashboard": {
-    "title": "FastAPI Application Metrics",
-    "panels": [
-      {
-        "title": "Request Rate",
-        "type": "graph",
-        "targets": [
-          {
-            "expr": "rate(http_requests_total[5m])",
-            "legendFormat": "{{method}} {{endpoint}}"
-          }
-        ]
-      },
-      {
-        "title": "Response Latency",
-        "type": "heatmap",
-        "targets": [
-          {
-            "expr": "rate(http_request_duration_seconds_bucket[5m])",
-            "format": "heatmap"
-          }
-        ]
-      },
-      {
-        "title": "Active Users",
-        "type": "stat",
-        "targets": [
-          {
-            "expr": "active_users_total"
-          }
-        ]
-      }
-    ]
-  }
-}
+engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+
+app = FastAPI()
+app.include_router(health_router(engine))
+setup_logging(app)
+setup_metrics(app)
+setup_tracing(app, engine)  # last, so the span wraps the other middleware
 ```
 
 ## Docker Compose Setup
 
 ```yaml showLineNumbers title="docker-compose.yml"
-version: '3.8'
-
 services:
   app:
     build: .
     ports:
       - "8000:8000"
     environment:
-      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4317
+      DATABASE_URL: ${DATABASE_URL}
+      OTEL_SERVICE_NAME: my-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4317
     depends_on:
       - jaeger
-      - prometheus
-  
+
   jaeger:
-    image: jaegertracing/all-in-one:latest
+    image: jaegertracing/jaeger:latest
     ports:
       - "16686:16686"
-      - "4317:4317"
-  
+
   prometheus:
     image: prom/prometheus:latest
     ports:
       - "9090:9090"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-  
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
   grafana:
     image: grafana/grafana:latest
     ports:
       - "3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set it in .env}
     volumes:
       - grafana_data:/var/lib/grafana
 
@@ -336,24 +233,45 @@ volumes:
   grafana_data:
 ```
 
+```yaml showLineNumbers title="prometheus.yml"
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: my-api
+    static_configs:
+      - targets: ["app:8000"]
+```
+
+This setup is for local development. In production, pin the image versions and don't expose these ports to the internet.
+
+## Grafana Dashboard
+
+Add Prometheus (`http://prometheus:9090`) as a data source and start with these three queries:
+
+```txt title="Request rate by route"
+sum by (handler) (rate(http_requests_total[5m]))
+```
+
+```txt title="Error ratio"
+sum(rate(http_requests_total{status="5xx"}[5m])) / sum(rate(http_requests_total[5m]))
+```
+
+```txt title="95th percentile latency by route"
+histogram_quantile(0.95, sum by (le, handler) (rate(http_request_duration_seconds_bucket[5m])))
+```
+
 ## Best Practices
 
-1. **Consistent Naming**: Use consistent naming conventions for metrics, traces, and logs
-2. **Cardinality Control**: Be careful with high-cardinality labels in metrics
-3. **Sampling**: Implement appropriate sampling for traces in high-traffic systems
-4. **Context Propagation**: Ensure proper context propagation across service boundaries
-5. **Alert Configuration**: Set up meaningful alerts based on SLOs
-6. **Documentation**: Document the meaning and purpose of each metric and log field
+1. **Consistent Naming**: Use the same names and units across services
+2. **Cardinality Control**: Never use user IDs, emails or raw paths as metric labels
+3. **Sampling**: In high-traffic systems, keep a fraction of the traces plus the slow and failed ones
+4. **Context Propagation**: Make sure the trace context travels across services and queues
+5. **Alert Configuration**: Alert on what users notice (errors, latency), based on SLOs
+6. **Privacy**: Keep passwords, tokens and personal data out of logs and spans
 
 ## Conclusion
 
-A well-implemented observability stack is crucial for maintaining and troubleshooting modern applications. Key takeaways:
+Start small: request rate, errors and latency from the instrumentator, traces from OpenTelemetry, and JSON logs that share the trace ID. That is enough to answer the first question in any incident, which is where the problem is.
 
-- Use OpenTelemetry for distributed tracing
-- Implement Prometheus metrics for monitoring
-- Set up structured logging
-- Configure comprehensive health checks
-- Use Grafana for visualization
-- Follow best practices for maintainability
-
-Remember that observability is not just about collecting data—it's about making that data actionable and useful for understanding your system's behavior. 
+Remember that observability is not just about collecting data. It's about making that data useful to understand your system's behavior.

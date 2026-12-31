@@ -1,13 +1,26 @@
-import Image from "next/image"
 import type { Metadata } from "next"
+import Image from "next/image"
 import { site } from "@/lib/site"
 
 export const metadata: Metadata = {
   title: "About | Juan Rodriguez Monti",
-  description: "Software Engineering Manager with 20+ years leading high-impact teams and cloud architecture",
+  description: "Software expert and offensive security researcher with 20+ years building, running and breaking systems. Founder of Deauty Labs and author of Complex Systems at Scale.",
 }
 
 const jobs = [
+  {
+    role: "Founder",
+    company: "Deauty Labs",
+    url: "https://www.deauty.tech",
+    when: "2024 - Present · Buenos Aires, Argentina and remote",
+    summary: "Independent security and AI lab. We assess critical systems with manual work and AI-assisted red teaming, and take AI to production with evals, guardrails and costs under control. I lead the technical work, with a senior core and specialists who join each project.",
+    points: [
+      "Security reviews of web and mobile products, APIs and cloud, with controlled exploitation and retest",
+      "Security of LLMs, agents and RAG: prompt injection, tool permissions, data exfiltration and tenant isolation",
+      "AI in production, from a one-week readiness diagnostic to agents with evals and observability"
+    ],
+    tags: ["Offensive Security", "Red Teaming", "AI Security"]
+  },
   {
     role: "Software Engineering Manager",
     company: "RELP",
@@ -67,6 +80,15 @@ const jobs = [
 
 const skills: { area: string; items: [string, string][] }[] = [
   {
+    area: "Offensive Security",
+    items: [
+      ["Web, Mobile & API Pentesting", "Manual testing guided by OWASP ASVS."],
+      ["Cloud Security", "IAM, storage, secrets and network exposure."],
+      ["AI Red Teaming", "LLMs, agents and RAG, with the OWASP LLM Top 10."],
+      ["Reporting", "Reproducible findings, prioritized fixes and retest."]
+    ]
+  },
+  {
     area: "Leadership & Management",
     items: [
       ["Team Leadership", "Building, mentoring, and scaling high-performing teams."],
@@ -101,11 +123,10 @@ const skills: { area: string; items: [string, string][] }[] = [
     ]
   },
   {
-    area: "Security",
+    area: "Secure Development",
     items: [
-      ["Security", "Secure software development, compliance, best practices."],
-      ["OWASP", "Threat modelling, secure coding, vulnerability management."],
-      ["Cloud Security", "IAM, encryption, network security in AWS and Kubernetes."]
+      ["Security Practices", "Secure software development, compliance, best practices."],
+      ["OWASP", "Threat modelling, secure coding, vulnerability management."]
     ]
   },
   {
@@ -121,13 +142,20 @@ const skills: { area: string; items: [string, string][] }[] = [
 export default function AboutPage() {
   return (
     <div className="wrap pb-24">
-      <header className="grid items-start gap-x-14 gap-y-8 pb-8 pt-10 md:grid-cols-[minmax(0,1fr)_13rem]">
+      <header className="grid items-start gap-x-14 gap-y-8 pb-10 pt-10 md:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="max-w-2xl">
           <h1>About Me</h1>
           <p className="mt-4 text-lg">
-            I&apos;m a seasoned Software Engineering Manager with over two decades of experience driving full-stack
-            technical strategy and leading high-impact teams. Currently at RELP, I lead a team of 10 engineers with
-            end-to-end ownership of architecture, backend, frontend, cloud infrastructure, and security.
+            I&apos;m a software expert and offensive security researcher. I&apos;ve spent more than twenty years building
+            systems, running them in production and leading the teams that keep them alive. Today I also attack them, with
+            permission, to find what fails before someone else does.
+          </p>
+          <p className="mt-4 text-lg">
+            In 2024 I founded{" "}
+            <a href="https://www.deauty.tech" className="link">
+              Deauty Labs
+            </a>
+            , a boutique security and AI lab.
           </p>
           <p className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
             <a href="/JuanRodriguezMontiCV2025.pdf" className="link font-bold">
@@ -144,25 +172,70 @@ export default function AboutPage() {
             </a>
           </p>
         </div>
-        <Image src="/Juan.jpeg" alt="Juan Rodriguez Monti" width={1282} height={1600} className="w-40 md:w-full" />
+        <Image
+          src="/juan-portrait.webp"
+          alt="Watercolor portrait of Juan Rodriguez Monti"
+          width={800}
+          height={800}
+          className="w-52 md:w-full"
+          priority
+        />
       </header>
 
-      <div className="max-w-2xl space-y-4 pb-14">
+      <section className="max-w-2xl space-y-4 pb-14">
+        <h2 className="text-2xl">Offensive Security</h2>
         <p>
-          I drive technical strategy, team development, and execution of scalable, secure solutions aligned with
-          business goals. My technical background spans AWS and cloud platforms, distributed architectures, secure
-          software development, and resilient systems design.
+          Security came as a natural consequence of building software: after enough years, you learn where things break.
+          I look for real attack paths, the ones a scanner doesn&apos;t see, and I read a system the way the person who
+          wrote it would.
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Web, mobile and APIs:</strong> authentication and sessions, broken authorization (BOLA/IDOR),
+            injection, SSRF, and abuse of the business logic
+          </li>
+          <li>
+            <strong>Cloud and infrastructure:</strong> public exposure, excessive permissions, secrets, storage and
+            network
+          </li>
+          <li>
+            <strong>AI systems:</strong> prompt injection, what an agent can do and with whose credentials, data
+            exfiltration, and isolation between customers
+          </li>
+        </ul>
+        <p>
+          I work within an authorized scope, reproduce every finding by hand, and explain what it allows and how to fix
+          it. A finding without evidence is an opinion.
         </p>
         <p>
-          As a people-first leader, I focus on technical excellence, career growth, and creating a culture of ownership,
-          autonomy, and collaboration. I believe great systems start with great teams.
+          On the research side, I&apos;m the author of{" "}
+          <a href="/writings/cryptographically-self-verifying-systems/" className="link">
+            Cryptographically Self-Verifying Systems
+          </a>
+          , a protocol that lets a platform handle vulnerability reports it can&apos;t read. I spoke about{" "}
+          <a href="https://www.youtube.com/watch?v=m9JVPpmNzOM" className="link">
+            pentesting infrastructure, APIs and web applications
+          </a>{" "}
+          at Nerdearla 2025.
+        </p>
+      </section>
+
+      <section className="max-w-2xl space-y-4 pb-14">
+        <h2 className="text-2xl">Software and Teams</h2>
+        <p>
+          My technical background spans AWS and cloud platforms, distributed architectures, secure software development,
+          and resilient systems design. I also lead people: I focus on technical excellence, career growth, and a culture
+          of ownership, autonomy, and collaboration.
         </p>
         <p>
-          Throughout my career, I&apos;ve founded companies, led technical transformations, taught at universities, and
-          written for international technical publications. I&apos;m always open to meaningful adventures in engineering,
-          design, cloud transformation, and scaling modern infrastructures.
+          Throughout my career I&apos;ve founded companies, led technical transformations, taught at university, and
+          written for international technical publications. My latest book is{" "}
+          <a href="/comple-systems-at-scale/" className="link">
+            Complex Systems at Scale
+          </a>
+          .
         </p>
-      </div>
+      </section>
 
       <section className="pb-14">
         <h2 className="mb-4 text-2xl">Professional Experience</h2>
@@ -171,7 +244,7 @@ export default function AboutPage() {
             <p className="row-label">{job.when}</p>
             <div className="max-w-2xl">
               <h3 className="text-xl">
-                {job.role}, {job.company}
+                {job.role}, {"url" in job ? <a href={job.url} className="link">{job.company}</a> : job.company}
               </h3>
               <p className="mt-2">{job.summary}</p>
               {job.points.length > 0 && (
