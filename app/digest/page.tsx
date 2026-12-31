@@ -32,7 +32,7 @@ export default function DigestPage() {
                   <time dateTime={latest.date}>{formatDate(latest.date)}</time>
                 </p>
                 <h3 className="text-xl">
-                  <Link href={latest.href} className="link">
+                  <Link href={`/digest/${topic.id}`} className="link">
                     {latest.title}
                   </Link>
                 </h3>
@@ -44,7 +44,7 @@ export default function DigestPage() {
                         {formatDate(date)}
                       </Link>
                     ))}
-                    <Link href={`/digest/${topic.id}`} className="link">
+                    <Link href={`/digest/${topic.id}/archive`} className="link">
                       All editions
                     </Link>
                   </p>

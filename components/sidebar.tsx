@@ -45,12 +45,12 @@ export async function Sidebar() {
       <section>
         <h2 className="mb-3 border-b pb-1.5 text-base">Daily digest</h2>
         <ul className="space-y-3">
-          {topics.flatMap((topic) => getEditions(topic).slice(0, 1)).map(({ topic, title, date, href }) => (
+          {topics.flatMap((topic) => getEditions(topic).slice(0, 1)).map(({ topic, title, date }) => (
             <li key={topic.id}>
               <span className="block text-muted-foreground">
                 {topic.name}, {formatDate(date)}
               </span>
-              <Link href={href} className="link">
+              <Link href={`/digest/${topic.id}`} className="link">
                 {title}
               </Link>
             </li>
