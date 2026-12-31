@@ -5,7 +5,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-// Dates are stored as YYYY-MM-DD, so format in UTC or they shift a day west of Greenwich.
+// Dates are stored as YYYY-MM-DD (or YYYY-MM, shown without a day), so format in UTC or they shift a day west of Greenwich.
 export function formatDate(date: string, month: "long" | "short" = "long") {
-  return new Date(date).toLocaleDateString("en-US", { month, day: "numeric", year: "numeric", timeZone: "UTC" })
+  const day = date.length > "YYYY-MM".length ? "numeric" : undefined
+  return new Date(date).toLocaleDateString("en-US", { month, day, year: "numeric", timeZone: "UTC" })
 }

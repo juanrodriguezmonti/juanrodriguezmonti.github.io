@@ -4,7 +4,7 @@ import { site } from "@/lib/site"
 import { getTalks } from "@/lib/talks"
 
 export async function Sidebar() {
-  const talks = (await getTalks()).slice(0, 2)
+  const talks = (await getTalks()).slice(0, 3)
 
   return (
     <aside className="space-y-9 font-sans text-[0.925rem] leading-normal">
