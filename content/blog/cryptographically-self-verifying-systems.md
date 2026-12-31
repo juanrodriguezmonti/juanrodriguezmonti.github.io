@@ -6,7 +6,7 @@ description: "CSVS is a design pattern that treats the infrastructure as untrust
 excerpt: "What if we didn't have to trust our infrastructure? With CSVS, a platform can store reports it cannot read, and anyone can check who wrote them, when, and whether they were changed."
 ---
 
-*Updated in December 2026 for version 6 of the paper. The protocol changed a lot since the first version of this post; the differences are summarized near the end.*
+*Updated in December 2026 for version 6 of the paper. For what's new in that version, read [CSVS v6: Who Broke the Agreement?](/writings/csvs-v6-who-broke-the-agreement/)*
 
 ## When the Backend Becomes the Adversary
 
@@ -168,7 +168,7 @@ This post originally described version 2 of the paper, from January 2026. If you
 - **Post-quantum signatures and standard encryption (HPKE)** replaced the earlier construction. The performance figures from January came from a prototype with classical cryptography and no longer apply.
 - **The cost estimates for blockchain anchoring are gone**, because I had no solid source for them.
 
-Version 6 also fixes an error in version 5 that I find instructive: anybody could hand in false evidence and get an honest researcher blamed. It had survived a written proof, the tests and a table of attacks. All three asked what a dishonest party would do, and none asked who hands the evidence to the judge.
+Version 6 also fixes an error in version 5 that let anybody get an honest researcher blamed. I tell that story in [a separate article](/writings/csvs-v6-who-broke-the-agreement/).
 
 Artifacts from different versions don't interoperate. The full history is in the [changelog](https://github.com/juanrodriguezmonti/csvs/blob/main/CHANGELOG.md).
 
