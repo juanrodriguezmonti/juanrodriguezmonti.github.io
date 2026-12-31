@@ -34,8 +34,8 @@ export function Video({ id, title }: { id: string; title: string }) {
         loading="lazy"
         className="h-full w-full object-cover"
       />
-      <span className="absolute left-1/2 top-1/2 grid h-14 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center bg-black/80 text-white group-hover:bg-primary">
-        <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
+      <span className="absolute bottom-0 left-0 grid h-12 w-16 place-items-center bg-black text-white group-hover:bg-primary">
+        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
           <path d="M7 4v16l13-8z" />
         </svg>
       </span>
