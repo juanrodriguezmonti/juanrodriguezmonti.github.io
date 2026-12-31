@@ -6,13 +6,59 @@ import rehypeKatex from 'rehype-katex'
 import rehypeRaw from 'rehype-raw'
 import rehypePrettyCode from 'rehype-pretty-code'
 import CSVSDiagrams from '@/components/csvs-diagrams'
+import {
+  CryptoMap,
+  CryptoHash,
+  CryptoKeyPair,
+  CryptoHalfKeys,
+  CryptoSignature,
+  CryptoTls,
+  CryptoEnvelope,
+  CryptoRotation,
+  CryptoShamir,
+  CryptoPasskey,
+  CryptoPhishing,
+  CryptoWhole,
+} from '@/components/crypto-figures'
+import {
+  LlmPipeline,
+  LlmAttention,
+  LlmSampling,
+  LlmClock,
+  LlmAddition,
+  LlmScratchpad,
+  LlmRl,
+  LlmVoting,
+} from '@/components/llm-figures'
 
 /**
  * Interactive pieces an article can embed by writing the tag alone on a line,
  * e.g. `<CSVSDiagrams />`. Everything else is plain Markdown, so a stray "<" or
  * "{" typed in the CMS can't break the build the way it would with MDX.
  */
-const embeds: Record<string, ComponentType> = { CSVSDiagrams }
+const embeds: Record<string, ComponentType> = {
+  CSVSDiagrams,
+  CryptoMap,
+  CryptoHash,
+  CryptoKeyPair,
+  CryptoHalfKeys,
+  CryptoSignature,
+  CryptoTls,
+  CryptoEnvelope,
+  CryptoRotation,
+  CryptoShamir,
+  CryptoPasskey,
+  CryptoPhishing,
+  CryptoWhole,
+  LlmPipeline,
+  LlmAttention,
+  LlmSampling,
+  LlmClock,
+  LlmAddition,
+  LlmScratchpad,
+  LlmRl,
+  LlmVoting,
+}
 const embedLine = new RegExp(`^<(${Object.keys(embeds).join('|')}) />[ \\t]*$`, 'm')
 
 const options = {
