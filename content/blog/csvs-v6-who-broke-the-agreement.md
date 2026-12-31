@@ -128,4 +128,4 @@ I found an error in something that I had already proved, so I'm not going to say
 
 - **Paper**: [doi:10.5281/zenodo.25845994](https://doi.org/10.5281/zenodo.25845994). Appendix C lists all the changes from version 5.
 - **Code**: [github.com/juanrodriguezmonti/csvs](https://github.com/juanrodriguezmonti/csvs), under the MIT license.
-- **Email**: [rmontijuan@gmail.com](mailto:rmontijuan@gmail.com)
+- **Email**: [juanrodriguezmonti@proton.me](mailto:juanrodriguezmonti@proton.me)

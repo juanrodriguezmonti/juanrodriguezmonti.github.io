@@ -1,7 +1,9 @@
 import Image from "next/image"
 import Link from "next/link"
 import { site } from "@/lib/site"
+import { getEditions, topics } from "@/lib/digest"
 import { getTalks } from "@/lib/talks"
+import { formatDate } from "@/lib/utils"
 
 export async function Sidebar() {
   const talks = (await getTalks()).slice(0, 3)
@@ -28,8 +30,8 @@ export async function Sidebar() {
           </Link>
         </p>
         <p className="mt-3 flex flex-wrap gap-x-4">
-          <a href={`mailto:${site.email}`} className="link">
-            Email
+          <a href={`mailto:${site.email}`} className="link w-full">
+            {site.email}
           </a>
           <a href={site.github} className="link">
             GitHub
@@ -37,6 +39,27 @@ export async function Sidebar() {
           <a href={site.linkedin} className="link">
             LinkedIn
           </a>
+        </p>
+      </section>
+
+      <section>
+        <h2 className="mb-3 border-b pb-1.5 text-base">Daily digest</h2>
+        <ul className="space-y-3">
+          {topics.flatMap((topic) => getEditions(topic).slice(0, 1)).map(({ topic, title, date, href }) => (
+            <li key={topic.id}>
+              <span className="block text-muted-foreground">
+                {topic.name}, {formatDate(date)}
+              </span>
+              <Link href={href} className="link">
+                {title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3">
+          <Link href="/digest" className="link">
+            All digests
+          </Link>
         </p>
       </section>
 

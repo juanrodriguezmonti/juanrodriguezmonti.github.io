@@ -35,3 +35,57 @@ collections:
       - { name: draft, label: Draft, widget: boolean, default: false, required: false, hint: "Drafts are saved in the (public) repository but not published on the site." }
       # Raw first: the visual editor may rewrite the options after ``` (title, highlighted lines).
       - { name: body, label: Text, widget: markdown, modes: [raw, rich_text], math: true }
+
+  # Written every morning by a scheduled task; here to correct or delete an edition.
+  - name: digest_ai
+    label: "Digest: AI"
+    folder: content/digest/ai
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    preview_path: "digest/ai/{{slug}}/"
+    summary: "{{date}} {{title}}"
+    sortable_fields:
+      fields: [date]
+      default: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Must match the file name." }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
+
+  # Written every morning by a scheduled task; here to correct or delete an edition.
+  - name: digest_security
+    label: "Digest: Security"
+    folder: content/digest/security
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    preview_path: "digest/security/{{slug}}/"
+    summary: "{{date}} {{title}}"
+    sortable_fields:
+      fields: [date]
+      default: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Must match the file name." }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }
+
+  # Written every morning by a scheduled task; here to correct or delete an edition.
+  - name: digest_tech
+    label: "Digest: Technology"
+    folder: content/digest/tech
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    preview_path: "digest/tech/{{slug}}/"
+    summary: "{{date}} {{title}}"
+    sortable_fields:
+      fields: [date]
+      default: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, hint: "Must match the file name." }
+      - { name: summary, label: Summary, widget: text, required: false }
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text] }

@@ -185,4 +185,4 @@ To go deeper into the ideas CSVS builds on:
 - [RFC 9180](https://www.rfc-editor.org/rfc/rfc9180), Hybrid Public Key Encryption
 - [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final) (ML-KEM) and [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) (ML-DSA)
 
-If you work on disclosure platforms, regulatory systems or applied cryptography, I'd like to know what you think, especially if you find a hole in it. Write to me at [rmontijuan@gmail.com](mailto:rmontijuan@gmail.com).
+If you work on disclosure platforms, regulatory systems or applied cryptography, I'd like to know what you think, especially if you find a hole in it. Write to me at [juanrodriguezmonti@proton.me](mailto:juanrodriguezmonti@proton.me).

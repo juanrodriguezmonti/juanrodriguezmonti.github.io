@@ -78,67 +78,6 @@ const jobs = [
   }
 ]
 
-const skills: { area: string; items: [string, string][] }[] = [
-  {
-    area: "Offensive Security",
-    items: [
-      ["Web, Mobile & API Pentesting", "Manual testing guided by OWASP ASVS."],
-      ["Cloud Security", "IAM, storage, secrets and network exposure."],
-      ["AI Red Teaming", "LLMs, agents and RAG, with the OWASP LLM Top 10."],
-      ["Reporting", "Reproducible findings, prioritized fixes and retest."]
-    ]
-  },
-  {
-    area: "Leadership & Management",
-    items: [
-      ["Team Leadership", "Building, mentoring, and scaling high-performing teams."],
-      ["Technical Strategy", "Defining and executing technology roadmaps."],
-      ["Project Management", "Agile, Kanban, delivery and execution."],
-      ["Mentoring", "Coaching engineers and fostering growth."]
-    ]
-  },
-  {
-    area: "Cloud & DevOps",
-    items: [
-      ["AWS & Cloud", "Architecting and operating scalable cloud platforms."],
-      ["Kubernetes", "Orchestrating containers and microservices."],
-      ["CI/CD & Automation", "GitHub Actions, pipelines, infrastructure as code."]
-    ]
-  },
-  {
-    area: "Frontend",
-    items: [
-      ["Next.js", "Fullstack React framework for modern web apps."],
-      ["React", "Component-based UI development, hooks, state management."],
-      ["TypeScript", "Type-safe JavaScript for scalable frontend codebases."]
-    ]
-  },
-  {
-    area: "Backend",
-    items: [
-      ["FastAPI", "High-performance Python APIs and microservices."],
-      ["Flask", "Lightweight Python web applications and APIs."],
-      ["Node.js", "JavaScript runtime for scalable backend services."],
-      ["Rust", "Safe, fast, and modern backend systems."]
-    ]
-  },
-  {
-    area: "Secure Development",
-    items: [
-      ["Security Practices", "Secure software development, compliance, best practices."],
-      ["OWASP", "Threat modelling, secure coding, vulnerability management."]
-    ]
-  },
-  {
-    area: "Other Strengths",
-    items: [
-      ["Technical Writing", "Articles, documentation, knowledge sharing."],
-      ["Teaching", "University-level courses, mentoring, workshops."],
-      ["Entrepreneurship", "Startups, business development, innovation."]
-    ]
-  }
-]
-
 export default function AboutPage() {
   return (
     <div className="wrap pb-24">
@@ -168,7 +107,7 @@ export default function AboutPage() {
               LinkedIn
             </a>
             <a href={`mailto:${site.email}`} className="link">
-              Email
+              {site.email}
             </a>
           </p>
         </div>
@@ -224,7 +163,8 @@ export default function AboutPage() {
         <h2 className="text-2xl">Software and Teams</h2>
         <p>
           My technical background spans AWS and cloud platforms, distributed architectures, secure software development,
-          and resilient systems design. I also lead people: I focus on technical excellence, career growth, and a culture
+          and resilient systems design. Most of what I
+          build runs on Python and FastAPI, with TypeScript and Next.js on the frontend, and Kubernetes underneath. I also lead people: I focus on technical excellence, career growth, and a culture
           of ownership, autonomy, and collaboration.
         </p>
         <p>
@@ -276,21 +216,14 @@ export default function AboutPage() {
         </article>
       </section>
 
-      <section>
-        <h2 className="mb-4 text-2xl">Technical Skills</h2>
-        {skills.map(({ area, items }) => (
-          <div key={area} className="row">
-            <h3 className="text-lg">{area}</h3>
-            <dl className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
-              {items.map(([name, detail]) => (
-                <div key={name}>
-                  <dt className="font-bold">{name}</dt>
-                  <dd className="text-muted-foreground">{detail}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
+      <section id="contact" className="max-w-2xl">
+        <h2 className="mb-4 text-2xl">Contact</h2>
+        <p>For security work, talks, teaching or anything about my research, write to me:</p>
+        <p className="mt-2 text-xl">
+          <a href={`mailto:${site.email}`} className="link">
+            {site.email}
+          </a>
+        </p>
       </section>
     </div>
   )

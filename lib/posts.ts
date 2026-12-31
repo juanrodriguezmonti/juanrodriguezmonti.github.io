@@ -43,7 +43,7 @@ function readPost(file: string): Post {
 }
 
 /** YAML turns an unquoted 2025-05-21 into a Date, a quoted one stays a string. */
-function toDay(value: unknown) {
+export function toDay(value: unknown) {
   return value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '')
 }
 

@@ -55,6 +55,7 @@ Hace falta pnpm 9, la misma versión que usa el deploy.
 
 - `content/blog/`: artículos
 - `lib/talks.ts`: charlas
+- `content/digest/<tema>/AAAA-MM-DD.md`: digests diarios. Los escribe y publica todas las mañanas la tarea programada «Digest diario del sitio»; se corrigen o borran desde `/admin/`
 - `lib/site.ts`: email y redes
 - `components/sidebar.tsx`: presentación, libro y charlas de la columna lateral
 - `app/globals.css`: colores y tipografía de los artículos

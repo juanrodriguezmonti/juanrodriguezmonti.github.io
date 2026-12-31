@@ -1,7 +1,7 @@
 import { site } from "@/lib/site"
 
 const links = [
-  ["Email", `mailto:${site.email}`],
+  [site.email, `mailto:${site.email}`],
   ["GitHub", site.github],
   ["LinkedIn", site.linkedin],
   ["RSS", "/feed.xml"],
@@ -14,7 +14,7 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
-        <ul className="flex gap-5">
+        <ul className="flex flex-wrap gap-x-5 gap-y-1">
           {links.map(([name, href]) => (
             <li key={name}>
               <a href={href} className="hover:underline">

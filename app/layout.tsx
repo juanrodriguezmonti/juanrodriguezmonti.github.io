@@ -24,7 +24,10 @@ export const metadata: Metadata = {
     "Software expert and offensive security researcher with 20+ years building, running and breaking systems. Founder of Deauty Labs and author of Complex Systems at Scale.",
   metadataBase: new URL(process.env.NODE_ENV === 'production' ? 'https://juanrodriguezmonti.github.io' : 'http://localhost:3000'),
   alternates: {
-    types: { "application/rss+xml": "/feed.xml" },
+    types: { "application/rss+xml": [
+        { url: "/feed.xml", title: "Articles" },
+        { url: "/digest/feed.xml", title: "Daily Digest" },
+      ] },
   },
   icons: {
     icon: process.env.NODE_ENV === 'production' ? '/favicon.ico' : '/favicon.ico',

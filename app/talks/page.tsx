@@ -1,4 +1,5 @@
 import { getTalks } from "@/lib/talks"
+import { Video } from "@/components/video"
 import { PageHeader } from "@/components/page-header"
 import { formatDate } from "@/lib/utils"
 import type { Metadata } from "next"
@@ -26,12 +27,17 @@ export default async function TalksPage() {
           </div>
           <div className="max-w-2xl">
             <h2 className="text-xl">{talk.title}</h2>
+            {talk.video && (
+              <div className="mb-4 mt-3">
+                <Video id={new URL(talk.video).searchParams.get("v")!} title={talk.title} />
+              </div>
+            )}
             <p className="mt-2 whitespace-pre-line">{talk.description}</p>
             {(talk.video || talk.slides) && (
               <p className="mt-3 flex gap-6">
                 {talk.video && (
                   <a href={talk.video} className="link">
-                    Watch video
+                    Watch on YouTube
                   </a>
                 )}
                 {talk.slides && (
