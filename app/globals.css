@@ -2,56 +2,34 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Palette taken from the cover of "Complex Systems at Scale":
-   ink, fog, petrol blue, and an orange-red signal used only for "now". */
+:root {
+  --font-ui: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* White page, near-black serif text, one dark red for links. Nothing else is coloured. */
 @layer base {
   :root {
-    --background: 200 14% 96%;
-    --foreground: 210 42% 10%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 210 42% 10%;
+    --card-foreground: 0 0% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 210 42% 10%;
-    --primary: 200 60% 27%;
+    --popover-foreground: 0 0% 13%;
+    --primary: 3 72% 37%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 204 14% 90%;
-    --secondary-foreground: 210 42% 10%;
-    --muted: 204 14% 91%;
-    --muted-foreground: 208 14% 36%;
-    --accent: 204 14% 90%;
-    --accent-foreground: 210 42% 10%;
+    --secondary: 60 8% 96%;
+    --secondary-foreground: 0 0% 13%;
+    --muted: 60 8% 96%;
+    --muted-foreground: 0 0% 38%;
+    --accent: 60 8% 96%;
+    --accent-foreground: 0 0% 13%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 204 12% 82%;
-    --input: 204 12% 82%;
-    --ring: 200 60% 27%;
-    --signal: 14 78% 44%;
-    --radius: 0.25rem;
+    --border: 0 0% 85%;
+    --input: 0 0% 85%;
+    --ring: 3 72% 37%;
+    --radius: 0;
     color-scheme: light;
-  }
-
-  .dark {
-    --background: 209 44% 7%;
-    --foreground: 200 18% 91%;
-    --card: 208 36% 10%;
-    --card-foreground: 200 18% 91%;
-    --popover: 208 36% 10%;
-    --popover-foreground: 200 18% 91%;
-    --primary: 199 52% 67%;
-    --primary-foreground: 209 44% 7%;
-    --secondary: 208 28% 15%;
-    --secondary-foreground: 200 18% 91%;
-    --muted: 208 30% 13%;
-    --muted-foreground: 205 13% 65%;
-    --accent: 208 28% 15%;
-    --accent-foreground: 200 18% 91%;
-    --destructive: 0 70% 60%;
-    --destructive-foreground: 209 44% 7%;
-    --border: 208 22% 20%;
-    --input: 208 22% 20%;
-    --ring: 199 52% 67%;
-    --signal: 14 90% 64%;
-    color-scheme: dark;
   }
 
   * {
@@ -59,46 +37,49 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-display font-semibold;
-    text-wrap: balance;
+    @apply font-bold leading-tight;
+  }
+
+  h1 {
+    @apply text-[1.9rem] sm:text-[2.15rem];
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-4 outline-primary;
+    @apply outline-2 outline-offset-2 outline-primary;
     outline-style: solid;
   }
 }
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[67rem] px-5 sm:px-8;
+  }
+
+  .with-sidebar {
+    @apply wrap grid gap-x-20 gap-y-14 py-10 lg:grid-cols-[minmax(0,1fr)_16.5rem];
   }
 
   .link {
-    @apply text-primary underline decoration-1 underline-offset-4 hover:decoration-2;
+    @apply text-primary underline underline-offset-2 hover:decoration-2;
   }
 
-  .btn {
-    @apply inline-flex items-center gap-2 rounded bg-primary px-5 py-2.5 font-medium text-primary-foreground transition-colors hover:bg-foreground hover:text-background;
+  .meta {
+    @apply font-sans text-sm text-muted-foreground;
   }
 
-  .section-title {
-    @apply text-3xl leading-none sm:text-4xl;
-  }
-
-  /* Side label + content, the row shared by posts, talks, jobs and chapters */
+  /* Date or place on the left, content on the right */
   .row {
-    @apply grid gap-x-10 gap-y-2 border-t py-7 md:grid-cols-[11rem_minmax(0,1fr)];
+    @apply grid gap-x-8 gap-y-1 border-t py-6 md:grid-cols-[12rem_minmax(0,1fr)];
   }
 
   .row-label {
-    @apply text-sm text-muted-foreground md:pt-1;
+    @apply meta md:pt-1;
   }
 }
 
@@ -106,7 +87,7 @@
 
 .article {
   font-size: 1.125rem;
-  line-height: 1.7;
+  line-height: 1.65;
   overflow-wrap: break-word;
 }
 
@@ -119,15 +100,15 @@
 }
 
 .article > :is(h1, h2) {
-  font-size: 2rem;
-  line-height: 1.1;
-  margin-top: 2.2em;
+  font-size: 1.55rem;
+  line-height: 1.25;
+  margin-top: 1.9em;
   margin-bottom: 0.6em;
 }
 
 .article > h3 {
-  font-size: 1.5rem;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  line-height: 1.3;
   margin-top: 1.8em;
   margin-bottom: 0.5em;
 }
@@ -189,7 +170,6 @@
   max-width: 100%;
   max-height: 36rem;
   height: auto;
-  border-radius: 0.25rem;
 }
 
 .article table {
@@ -211,7 +191,6 @@
   overflow-y: hidden;
 }
 
-/* Code: shiki writes both themes as CSS variables on every token */
 .article code:not(pre code, .embed code) {
   font-family: var(--font-mono), monospace;
   font-size: 0.85em;
@@ -222,8 +201,7 @@
 
 .article figure[data-rehype-pretty-code-figure] {
   border: 1px solid hsl(var(--border));
-  border-radius: 0.25rem;
-  background: hsl(var(--card));
+  background: hsl(var(--muted));
   overflow: hidden;
 }
 
@@ -271,25 +249,10 @@
   color: hsl(var(--muted-foreground) / 0.7);
 }
 
-.article code[data-theme] span {
-  color: var(--shiki-light);
-}
-
-.dark .article code[data-theme] span {
-  color: var(--shiki-dark);
-}
-
-/* Interactive embeds may use more width than the text column */
+/* Interactive embeds bring their own styles */
 .article .embed {
+  font-family: var(--font-ui);
   font-size: 1rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-@media (min-width: 64rem) {
-  .article .embed {
-    width: min(60rem, calc(100vw - 4rem));
-    margin-left: 50%;
-    transform: translateX(-50%);
-  }
 }

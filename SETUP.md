@@ -56,5 +56,6 @@ Hace falta pnpm 9, la misma versión que usa el deploy.
 - `content/blog/`: artículos
 - `lib/talks.ts`: charlas
 - `lib/site.ts`: email y redes
+- `components/sidebar.tsx`: presentación, libro y charlas de la columna lateral
 - `app/globals.css`: colores y tipografía de los artículos
 - `public/admin/config.yml`: campos del CMS

@@ -10,15 +10,14 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Arial Narrow", "sans-serif"],
+        sans: ["var(--font-ui)"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
         mono: ["var(--font-mono)", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        signal: "hsl(var(--signal))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {

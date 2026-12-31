@@ -17,7 +17,7 @@ export function CopyableCommand({ command }: { command: string }) {
       type="button"
       onClick={copy}
       aria-label={`Copy: ${command}`}
-      className="group flex w-full items-start justify-between gap-3 rounded border bg-card px-3 py-2.5 text-left transition-colors hover:border-primary"
+      className="group flex w-full items-start justify-between gap-3 border bg-muted px-3 py-2.5 text-left transition-colors hover:border-primary"
     >
       <code className="min-w-0 whitespace-pre-wrap font-mono text-sm [overflow-wrap:anywhere]">{command}</code>
       {copied ? (

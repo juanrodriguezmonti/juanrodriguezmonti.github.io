@@ -59,13 +59,13 @@ export default function CheatsheetsPage() {
       />
       <ul className="grid gap-x-10 md:grid-cols-2">
         {categories.map((category) => (
-          <li key={category.href} className="group relative border-t py-6">
-            <h2 className="text-2xl leading-tight">
-              <Link href={category.href} className="after:absolute after:inset-0 group-hover:text-primary">
+          <li key={category.href} className="border-t py-5">
+            <h2 className="text-xl">
+              <Link href={category.href} className="link">
                 {category.title}
               </Link>
             </h2>
-            <p className="mt-1 text-muted-foreground">{category.description}</p>
+            <p className="mt-1">{category.description}</p>
           </li>
         ))}
       </ul>

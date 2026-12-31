@@ -25,7 +25,7 @@ const options = {
       rehypeKatex,
       [
         rehypePrettyCode,
-        { theme: { light: 'github-light', dark: 'github-dark' }, keepBackground: false, defaultLang: 'plaintext' },
+        { theme: 'github-light', keepBackground: false, defaultLang: 'plaintext' },
       ],
     ],
   },

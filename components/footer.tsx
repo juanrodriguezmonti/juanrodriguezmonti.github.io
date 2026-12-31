@@ -1,30 +1,29 @@
 import { site } from "@/lib/site"
 
+const links = [
+  ["Email", `mailto:${site.email}`],
+  ["GitHub", site.github],
+  ["LinkedIn", site.linkedin],
+  ["RSS", "/feed.xml"],
+]
+
 export default function Footer() {
   return (
-    <footer className="border-t">
-      <div className="wrap flex flex-col justify-between gap-6 py-10 text-base text-muted-foreground sm:flex-row">
+    <div className="wrap">
+      <footer className="meta flex flex-wrap justify-between gap-x-8 gap-y-3 border-t py-6">
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
-        <ul className="flex flex-wrap gap-x-7 gap-y-2">
-          <li>
-            <a className="hover:text-foreground hover:underline" href={`mailto:${site.email}`}>
-              Email
-            </a>
-          </li>
-          <li>
-            <a className="hover:text-foreground hover:underline" href={site.github}>
-              GitHub
-            </a>
-          </li>
-          <li>
-            <a className="hover:text-foreground hover:underline" href={site.linkedin}>
-              LinkedIn
-            </a>
-          </li>
+        <ul className="flex gap-5">
+          {links.map(([name, href]) => (
+            <li key={name}>
+              <a href={href} className="hover:underline">
+                {name}
+              </a>
+            </li>
+          ))}
         </ul>
-      </div>
-    </footer>
+      </footer>
+    </div>
   )
 }

@@ -11,15 +11,15 @@ interface CheatsheetProps {
 export function Cheatsheet({ title, intro, sections }: CheatsheetProps) {
   return (
     <div className="wrap pb-24">
-      <PageHeader title={title} intro={intro} back={<Link href="/cheatsheets">All cheatsheets</Link>} />
+      <PageHeader title={title} intro={intro} back={<Link className="link" href="/cheatsheets">All cheatsheets</Link>} />
       {sections.map((section) => (
-        <section key={section.title} className="border-t py-10">
-          <h2 className="mb-6 text-2xl">{section.title}</h2>
+        <section key={section.title} className="border-t py-8">
+          <h2 className="mb-4 text-xl">{section.title}</h2>
           <ul className="grid gap-x-10 gap-y-6 md:grid-cols-2">
             {section.commands.map((cmd) => (
               <li key={cmd.command} className="min-w-0">
                 <CopyableCommand command={cmd.command} />
-                <p className="mt-1.5 text-base text-muted-foreground">{cmd.description}</p>
+                <p className="meta mt-1.5">{cmd.description}</p>
               </li>
             ))}
           </ul>

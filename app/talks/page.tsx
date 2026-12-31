@@ -20,15 +20,15 @@ export default async function TalksPage() {
       {talks.map((talk) => (
         <article key={talk.id} className="row">
           <div className="row-label">
-            <p className="font-medium text-foreground">{talk.event}</p>
+            <p className="font-bold text-foreground">{talk.event}</p>
             <time dateTime={talk.date}>{formatDate(talk.date)}</time>
             {talk.location && <p>{talk.location}</p>}
           </div>
           <div className="max-w-2xl">
-            <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{talk.title}</h2>
-            <p className="mt-3 whitespace-pre-line">{talk.description}</p>
+            <h2 className="text-xl">{talk.title}</h2>
+            <p className="mt-2 whitespace-pre-line">{talk.description}</p>
             {(talk.video || talk.slides) && (
-              <p className="mt-4 flex gap-7">
+              <p className="mt-3 flex gap-6">
                 {talk.video && (
                   <a href={talk.video} className="link">
                     Watch video
@@ -41,7 +41,7 @@ export default async function TalksPage() {
                 )}
               </p>
             )}
-            {talk.tags && <p className="mt-4 text-base text-muted-foreground">{talk.tags.join(", ")}</p>}
+            {talk.tags && <p className="meta mt-3">{talk.tags.join(", ")}</p>}
           </div>
         </article>
       ))}

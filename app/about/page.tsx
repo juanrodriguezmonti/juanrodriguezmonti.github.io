@@ -121,21 +121,17 @@ const skills: { area: string; items: [string, string][] }[] = [
 export default function AboutPage() {
   return (
     <div className="wrap pb-24">
-      <header className="grid items-end gap-x-12 gap-y-8 pb-16 pt-14 sm:pt-20 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <div>
-          <h1 className="text-5xl leading-[0.95] sm:text-6xl">About Me</h1>
-          <p className="mt-6 flex items-baseline gap-3 font-medium">
-            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-signal" />
-            Current: Software Engineering Manager @ RELP
-          </p>
-          <p className="mt-4 max-w-2xl text-xl leading-relaxed text-muted-foreground">
+      <header className="grid items-start gap-x-14 gap-y-8 pb-8 pt-10 md:grid-cols-[minmax(0,1fr)_13rem]">
+        <div className="max-w-2xl">
+          <h1>About Me</h1>
+          <p className="mt-4 text-lg">
             I&apos;m a seasoned Software Engineering Manager with over two decades of experience driving full-stack
             technical strategy and leading high-impact teams. Currently at RELP, I lead a team of 10 engineers with
             end-to-end ownership of architecture, backend, frontend, cloud infrastructure, and security.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a href="/JuanRodriguezMontiCV2025.pdf" className="btn">
-              Download CV
+          <p className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
+            <a href="/JuanRodriguezMontiCV2025.pdf" className="link font-bold">
+              Download CV (PDF)
             </a>
             <a href={site.github} className="link">
               GitHub
@@ -146,12 +142,12 @@ export default function AboutPage() {
             <a href={`mailto:${site.email}`} className="link">
               Email
             </a>
-          </div>
+          </p>
         </div>
-        <Image src="/Juan.jpeg" alt="Juan Rodriguez Monti" width={1282} height={1600} className="w-40 rounded md:w-full" />
+        <Image src="/Juan.jpeg" alt="Juan Rodriguez Monti" width={1282} height={1600} className="w-40 md:w-full" />
       </header>
 
-      <div className="max-w-2xl space-y-5 pb-20 text-lg">
+      <div className="max-w-2xl space-y-4 pb-14">
         <p>
           I drive technical strategy, team development, and execution of scalable, secure solutions aligned with
           business goals. My technical background spans AWS and cloud platforms, distributed architectures, secure
@@ -168,38 +164,38 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <section className="pb-20">
-        <h2 className="section-title mb-6">Professional Experience</h2>
+      <section className="pb-14">
+        <h2 className="mb-4 text-2xl">Professional Experience</h2>
         {jobs.map((job) => (
           <article key={job.role} className="row">
             <p className="row-label">{job.when}</p>
             <div className="max-w-2xl">
-              <h3 className="text-2xl leading-tight">
-                {job.role}, <span className="text-primary">{job.company}</span>
+              <h3 className="text-xl">
+                {job.role}, {job.company}
               </h3>
-              <p className="mt-3">{job.summary}</p>
+              <p className="mt-2">{job.summary}</p>
               {job.points.length > 0 && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
+                <ul className="mt-2 list-disc space-y-1 pl-5">
                   {job.points.map((point) => (
                     <li key={point}>{point}</li>
                   ))}
                 </ul>
               )}
-              <p className="mt-3 text-base text-muted-foreground">{job.tags.join(", ")}</p>
+              <p className="mt-2 meta">{job.tags.join(", ")}</p>
             </div>
           </article>
         ))}
       </section>
 
-      <section className="pb-20">
-        <h2 className="section-title mb-6">Education &amp; Teaching</h2>
+      <section className="pb-14">
+        <h2 className="mb-4 text-2xl">Education &amp; Teaching</h2>
         <article className="row">
           <p className="row-label">2017 - 2023 · 6 years</p>
           <div className="max-w-2xl">
-            <h3 className="text-2xl leading-tight">
-              Professor Computer Science &amp; Data Structures, <span className="text-primary">UNNOBA</span>
+            <h3 className="text-xl">
+              Professor Computer Science &amp; Data Structures, UNNOBA
             </h3>
-            <p className="mt-3">
+            <p className="mt-2">
               Taught Computer Science fundamentals, Data Structures, and advanced algorithms to undergraduate students.
               Developed curriculum and conducted research in algorithm optimization.
             </p>
@@ -208,14 +204,14 @@ export default function AboutPage() {
       </section>
 
       <section>
-        <h2 className="section-title mb-6">Technical Skills</h2>
+        <h2 className="mb-4 text-2xl">Technical Skills</h2>
         {skills.map(({ area, items }) => (
           <div key={area} className="row">
-            <h3 className="text-xl leading-tight">{area}</h3>
+            <h3 className="text-lg">{area}</h3>
             <dl className="grid gap-x-10 gap-y-4 sm:grid-cols-2">
               {items.map(([name, detail]) => (
                 <div key={name}>
-                  <dt className="font-semibold">{name}</dt>
+                  <dt className="font-bold">{name}</dt>
                   <dd className="text-muted-foreground">{detail}</dd>
                 </div>
               ))}

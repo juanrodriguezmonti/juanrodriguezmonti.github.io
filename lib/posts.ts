@@ -59,3 +59,9 @@ export function getAllPosts(): Post[] {
 export function getPostBySlug(slug: string) {
   return getAllPosts().find((post) => post.slug === slug)
 }
+
+/** Opening of an article for the home page: everything up to the end of its first section. */
+export function getOpening(content: string) {
+  const [intro, firstSection = ''] = content.split(/^(?=## )/m).filter((part) => part.trim())
+  return intro.startsWith('## ') || intro.length > 600 ? intro : intro + firstSection
+}

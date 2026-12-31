@@ -1,10 +1,9 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { JetBrains_Mono, Barlow_Condensed, Source_Sans_3 } from "next/font/google"
+import { JetBrains_Mono, Gelasio } from "next/font/google"
 import "./globals.css"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
-import { ThemeProvider } from "@/components/theme-provider"
 import GoogleAnalytics from "@/components/google-analytics"
 
 const jetbrainsMono = JetBrains_Mono({
@@ -12,15 +11,11 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 })
 
-const sourceSans = Source_Sans_3({
+const gelasio = Gelasio({
   subsets: ["latin"],
-  variable: "--font-sans",
-})
-
-const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-display",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif",
 })
 
 export const metadata: Metadata = {
@@ -28,6 +23,9 @@ export const metadata: Metadata = {
   description:
     "Software Engineering Manager with 20+ years leading high-impact teams, cloud architecture, and scalable systems. Currently at RELP leading 10 engineers.",
   metadataBase: new URL(process.env.NODE_ENV === 'production' ? 'https://juanrodriguezmonti.github.io' : 'http://localhost:3000'),
+  alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
+  },
   icons: {
     icon: process.env.NODE_ENV === 'production' ? '/favicon.ico' : '/favicon.ico',
   },
@@ -70,14 +68,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${jetbrainsMono.variable} ${sourceSans.variable} ${barlowCondensed.variable}`} suppressHydrationWarning>
-      <body className="font-sans text-[1.0625rem] leading-relaxed">
+    <html lang="en" className={`${jetbrainsMono.variable} ${gelasio.variable}`}>
+      <body className="font-serif text-[1.0625rem] leading-relaxed">
         <GoogleAnalytics />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Header />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-        </ThemeProvider>
+        <Header />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   )

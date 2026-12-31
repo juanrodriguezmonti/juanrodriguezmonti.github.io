@@ -7,7 +7,7 @@ const CSVSDiagrams = () => {
   const [activeTab, setActiveTab] = useState('algorithm');
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-3 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-lg">
+    <div className="w-full max-w-6xl mx-auto p-3 sm:p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
       <div className="mb-6">
         <div className="flex gap-4 border-b-2 border-gray-200 dark:border-gray-700">
           <button
@@ -41,7 +41,7 @@ const CSVSDiagrams = () => {
 
 const AlgorithmDiagram = () => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-5">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white">
         How CSVS Works: The 4-Phase Protocol
       </h2>
@@ -279,7 +279,7 @@ const ExampleDiagram = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-5">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white">
         Real-World Example: Zero-Day Disclosure
       </h2>
