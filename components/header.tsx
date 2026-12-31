@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils"
 
 const navigation = [
   { name: "Blog", href: "/", active: (path: string) => path === "/" || path.startsWith("/writings") },
-  { name: "Digest", href: "/digest" },
   { name: "Talks", href: "/talks" },
   { name: "Book", href: "/comple-systems-at-scale" },
+  { name: "Digest", href: "/digest" },
   { name: "About", href: "/about" },
 ]
 

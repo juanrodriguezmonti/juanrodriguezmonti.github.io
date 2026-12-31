@@ -12,7 +12,7 @@ export function GET() {
 
   return rss({
     title: `${site.name}: Daily Digest`,
-    description: "Daily summary of AI, security and technology",
+    description: "The day's AI research, security and technology",
     path: "/digest/feed.xml",
     items: editions.map(({ topic, title, date, summary, href }) => ({
       title: `${topic.name}: ${title}`,

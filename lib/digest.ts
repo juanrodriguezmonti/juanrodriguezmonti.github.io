@@ -7,7 +7,7 @@ const DIGEST_DIR = path.join(process.cwd(), "content/digest")
 
 /** One folder per topic in content/digest, one YYYY-MM-DD.md file per day. */
 export const topics = [
-  { id: "ai", name: "AI", description: "Models, papers, evaluations and AI security." },
+  { id: "ai", name: "AI Research", description: "The day's preprints, papers and investigations. No product news." },
   { id: "security", name: "Security", description: "Exploited vulnerabilities, advisories, incidents and research." },
   { id: "tech", name: "Technology", description: "Languages, databases, cloud, open source and industry." },
 ] as const

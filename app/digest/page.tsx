@@ -7,13 +7,13 @@ import { formatDate } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Daily Digest | Juan Rodriguez Monti",
-  description: "A daily summary of what's new in AI, security and technology, with links to every source",
+  description: "The day's AI research, plus security and technology, with links to every source",
 }
 
 export default function DigestPage() {
   return (
     <div className="wrap pb-16">
-      <PageHeader title="Daily Digest" intro="What's new in AI, security and technology, with a link to every source." />
+      <PageHeader title="Daily Digest" intro="AI research, security and technology. The AI digest covers only the day's preprints, papers and investigations, read at the source." />
       {topics.map((topic) => {
         const [latest, ...older] = getEditions(topic)
         return (

@@ -38,7 +38,7 @@ collections:
 
   # Written every morning by a scheduled task; here to correct or delete an edition.
   - name: digest_ai
-    label: "Digest: AI"
+    label: "Digest: AI Research"
     folder: content/digest/ai
     extension: md
     format: yaml-frontmatter
