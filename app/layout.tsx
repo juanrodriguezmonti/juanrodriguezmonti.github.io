@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { JetBrains_Mono, Inter } from "next/font/google"
+import { JetBrains_Mono, Barlow_Condensed, Source_Sans_3 } from "next/font/google"
 import "./globals.css"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
@@ -12,9 +12,15 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
 })
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ["latin"],
   variable: "--font-sans",
+})
+
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-display",
 })
 
 export const metadata: Metadata = {
@@ -55,8 +61,7 @@ export const metadata: Metadata = {
     title: "Juan Rodriguez Monti - Engineering Leader",
     description: "Software Engineering Manager with 20+ years leading high-impact teams and cloud architecture",
     images: ["/og-image.png"],
-  },
-  generator: 'v0.dev'
+  }
 }
 
 export default function RootLayout({
@@ -65,10 +70,10 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${jetbrainsMono.variable} ${inter.variable}`} suppressHydrationWarning>
-      <body className="font-sans bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <html lang="en" className={`${jetbrainsMono.variable} ${sourceSans.variable} ${barlowCondensed.variable}`} suppressHydrationWarning>
+      <body className="font-sans text-[1.0625rem] leading-relaxed">
         <GoogleAnalytics />
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Header />
           <main className="min-h-screen">{children}</main>
           <Footer />

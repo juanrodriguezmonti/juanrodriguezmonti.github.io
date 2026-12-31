@@ -10,13 +10,15 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        mono: ["var(--font-mono)"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Arial Narrow", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        signal: "hsl(var(--signal))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
@@ -46,48 +48,6 @@ const config: Config = {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
-        },
-      },
-      typography: {
-        DEFAULT: {
-          css: {
-            maxWidth: "none",
-            color: "inherit",
-            a: {
-              color: "rgb(59 130 246)",
-              "&:hover": {
-                color: "rgb(37 99 235)",
-              },
-            },
-            code: {
-              color: "rgb(239 68 68)",
-              backgroundColor: "rgb(243 244 246)",
-              padding: "0.25rem 0.5rem",
-              borderRadius: "0.375rem",
-              fontWeight: "400",
-            },
-            "code::before": {
-              content: '""',
-            },
-            "code::after": {
-              content: '""',
-            },
-          },
-        },
-        invert: {
-          css: {
-            color: "inherit",
-            a: {
-              color: "rgb(96 165 250)",
-              "&:hover": {
-                color: "rgb(59 130 246)",
-              },
-            },
-            code: {
-              color: "rgb(248 113 113)",
-              backgroundColor: "rgb(31 41 55)",
-            },
-          },
         },
       },
     },

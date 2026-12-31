@@ -1,6 +1,5 @@
 import { Metadata } from "next"
-import { Code2 } from "lucide-react"
-import { CopyableCommand } from "@/components/copyable-command"
+import { Cheatsheet } from "@/components/cheatsheet"
 
 export const metadata: Metadata = {
   title: "Python Cheatsheet | Juan Rodriguez Monti",
@@ -162,42 +161,10 @@ const sections = [
 
 export default function PythonCheatsheetPage() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16">
-      <header className="mb-16 max-w-4xl">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-            <Code2 className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-          </div>
-          <h1 className="text-5xl font-bold gradient-text">Python Cheatsheet</h1>
-        </div>
-        <p className="text-2xl text-gray-700 dark:text-gray-300 leading-relaxed">
-          Essential Python syntax, data structures, and common libraries.
-          Quick reference for Python developers.
-        </p>
-      </header>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        {sections.map((section) => (
-          <div
-            key={section.title}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700"
-          >
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
-              {section.title}
-            </h2>
-            <div className="space-y-4">
-              {section.commands.map((cmd) => (
-                <div key={cmd.command}>
-                  <CopyableCommand command={cmd.command} />
-                  <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    {cmd.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Cheatsheet
+      title="Python Cheatsheet"
+      intro="Essential Python syntax, data structures, and common libraries. Quick reference for Python developers."
+      sections={sections}
+    />
   )
-} 
+}

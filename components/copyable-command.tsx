@@ -3,34 +3,28 @@
 import { useState } from "react"
 import { Check, Copy } from "lucide-react"
 
-interface CopyableCommandProps {
-  command: string
-}
-
-export function CopyableCommand({ command }: CopyableCommandProps) {
+export function CopyableCommand({ command }: { command: string }) {
   const [copied, setCopied] = useState(false)
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(command)
+  const copy = async () => {
+    await navigator.clipboard.writeText(command)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
 
   return (
-    <div className="group relative">
-      <div className="flex flex-col">
-        <code 
-          className="text-sm bg-gray-50 dark:bg-gray-900/50 p-3 rounded-lg font-mono text-gray-900 dark:text-gray-100 group-hover:bg-gray-100 dark:group-hover:bg-gray-900/70 transition-colors cursor-pointer flex items-center justify-between"
-          onClick={copyToClipboard}
-        >
-          <span>{command}</span>
-          {copied ? (
-            <Check className="w-4 h-4 text-green-500" />
-          ) : (
-            <Copy className="w-4 h-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300" />
-          )}
-        </code>
-      </div>
-    </div>
+    <button
+      type="button"
+      onClick={copy}
+      aria-label={`Copy: ${command}`}
+      className="group flex w-full items-start justify-between gap-3 rounded border bg-card px-3 py-2.5 text-left transition-colors hover:border-primary"
+    >
+      <code className="min-w-0 whitespace-pre-wrap font-mono text-sm [overflow-wrap:anywhere]">{command}</code>
+      {copied ? (
+        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      ) : (
+        <Copy className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary" />
+      )}
+    </button>
   )
-} 
+}

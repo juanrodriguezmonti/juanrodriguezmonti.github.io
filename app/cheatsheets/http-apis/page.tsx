@@ -1,8 +1,5 @@
 import { Metadata } from "next"
-import { Globe } from "lucide-react"
-import { CopyableCommand } from "@/components/copyable-command"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { Cheatsheet } from "@/components/cheatsheet"
 
 export const metadata: Metadata = {
   title: "HTTP & APIs Cheatsheet | Juan Rodriguez Monti",
@@ -89,47 +86,10 @@ const sections = [
 
 export default function HttpApisCheatsheetPage() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16">
-      <Link
-        href="/cheatsheets"
-        className="inline-flex items-center gap-2 text-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-8"
-      >
-        <ArrowLeft className="w-5 h-5" />
-        Back to Cheatsheets
-      </Link>
-      <header className="mb-16 max-w-4xl">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
-            <Globe className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-          </div>
-          <h1 className="text-5xl font-bold gradient-text">HTTP & APIs Cheatsheet</h1>
-        </div>
-        <p className="text-2xl text-gray-700 dark:text-gray-300 leading-relaxed">
-          Essential HTTP methods, status codes, curl examples, REST & GraphQL tips, and API best practices.
-        </p>
-      </header>
-      <div className="grid md:grid-cols-2 gap-8">
-        {sections.map((section) => (
-          <div
-            key={section.title}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700"
-          >
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
-              {section.title}
-            </h2>
-            <div className="space-y-4">
-              {section.commands.map((cmd) => (
-                <div key={cmd.command}>
-                  <CopyableCommand command={cmd.command} />
-                  <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    {cmd.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Cheatsheet
+      title="HTTP & APIs Cheatsheet"
+      intro="Essential HTTP methods, status codes, curl examples, REST & GraphQL tips, and API best practices."
+      sections={sections}
+    />
   )
-} 
+}

@@ -1,6 +1,10 @@
-import Link from "next/link"
+import type { Metadata } from "next"
 import Image from "next/image"
-import { ArrowUpRight } from "lucide-react"
+
+export const metadata: Metadata = {
+  title: "Complex Systems at Scale | Juan Rodriguez Monti",
+  description: "Building Critical and Secure Software with Next.js, FastAPI, and AWS.",
+}
 
 const bookParts = [
   {
@@ -50,91 +54,69 @@ const bookParts = [
 
 export default function ComplexSystemsAtScalePage() {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <section className="py-16 md:py-24 border-b border-gray-200 dark:border-gray-800">
-        <div className="max-w-5xl mx-auto px-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 mb-8"
-          >
-            Back to Home <ArrowUpRight className="w-4 h-4" />
-          </Link>
-
-          <div className="mb-8 rounded-xl border border-amber-300/60 bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-900/30 dark:to-orange-900/30 dark:border-amber-700/40 p-5 shadow-sm">
-            <p className="text-sm font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-300 mb-2">Coming soon</p>
-            <p className="text-lg font-bold text-gray-900 dark:text-white">
-              It will soon be released free of charge in PDF and EPUB.
+    <>
+      {/* Same ink as the book cover in both themes */}
+      <section className="bg-[#0a141e] text-[#e4eaed]">
+        <div className="wrap grid items-center gap-x-16 gap-y-12 py-16 md:grid-cols-[minmax(0,1fr)_20rem] md:py-24">
+          <div>
+            <h1 className="text-6xl leading-[0.92] sm:text-7xl">
+              Complex Systems <span className="text-[#7dbbd8]">at Scale</span>
+            </h1>
+            <p className="mt-6 text-2xl leading-snug">
+              Building Critical and Secure Software with Next.js, FastAPI, and AWS.
+            </p>
+            <p className="mt-6 max-w-xl text-lg text-[#b4c0c8]">
+              This book follows the real journey from a lean v0.1 stack to enterprise-grade systems: architecture,
+              frontend, microservices, security by design, and AI-native patterns for modern teams.
+            </p>
+            <p className="mt-4 text-[#b4c0c8]">5 parts, 18 chapters. For engineers, tech leads and EMs.</p>
+            <p className="mt-8 flex items-baseline gap-3 font-medium">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#f5764c]" />
+              Coming soon. It will soon be released free of charge in PDF and EPUB.
             </p>
           </div>
-
-          <div className="grid md:grid-cols-2 gap-10 items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wide text-red-600 dark:text-red-400 mb-3">Book Project</p>
-              <h1 className="text-4xl md:text-5xl font-bold leading-tight text-gray-900 dark:text-white mb-5">
-                Complex Systems at Scale
-              </h1>
-              <p className="text-xl text-gray-700 dark:text-gray-300 mb-6">
-                Building Critical and Secure Software with Next.js, FastAPI, and AWS.
-              </p>
-              <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
-                This book follows the real journey from a lean v0.1 stack to enterprise-grade systems: architecture, frontend,
-                microservices, security by design, and AI-native patterns for modern teams.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <span className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-3 py-1 rounded-full text-sm">
-                  5 Parts
-                </span>
-                <span className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-3 py-1 rounded-full text-sm">
-                  18 Chapters
-                </span>
-                <span className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-3 py-1 rounded-full text-sm">
-                  Engineers, Tech Leads, EMs
-                </span>
-              </div>
-            </div>
-
-            <div className="flex justify-center md:justify-end">
-              <Image
-                src="/complex.png"
-                alt="Complex Systems at Scale cover"
-                width={360}
-                height={500}
-                className="rounded-xl shadow-2xl border border-gray-200 dark:border-gray-700"
-                priority
-              />
-            </div>
-          </div>
+          <Image
+            src="/complex.webp"
+            alt="Complex Systems at Scale cover"
+            width={720}
+            height={1080}
+            className="w-56 md:w-full"
+            priority
+          />
         </div>
       </section>
 
-      <section className="py-16">
-        <div className="max-w-5xl mx-auto px-6">
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">Table of Contents</h2>
-            <p className="text-gray-600 dark:text-gray-400">
-              A complete roadmap across architecture, deployment, security, resilience, and AI integration.
-            </p>
-          </div>
-
-          <div className="space-y-6">
-            {bookParts.map((part) => (
-              <article
-                key={part.title}
-                className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm p-6"
-              >
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{part.title}</h3>
-                <ul className="space-y-2 text-gray-700 dark:text-gray-300">
-                  {part.chapters.map((chapter) => (
-                    <li key={chapter} className="leading-relaxed">
-                      {chapter}
-                    </li>
-                  ))}
+      <section className="wrap py-20">
+        <h2 className="section-title">Table of Contents</h2>
+        <p className="mb-10 mt-4 max-w-2xl text-xl leading-relaxed text-muted-foreground">
+          A complete roadmap across architecture, deployment, security, resilience, and AI integration.
+        </p>
+        {bookParts.map((part) => {
+          const [number, name] = part.title.split(" - ")
+          return (
+            <article key={part.title} className="row">
+              <p className="row-label">{number}</p>
+              <div>
+                <h3 className="text-2xl leading-tight">{name}</h3>
+                <ul className="mt-4 space-y-3">
+                  {part.chapters.map((chapter) => {
+                    const [, num, title, topics] = chapter.match(/^(\d+)\. (.+?) - (.+)$/)!
+                    return (
+                      <li key={num} className="grid grid-cols-[2.25rem_minmax(0,1fr)]">
+                        <span className="tabular-nums text-muted-foreground">{num}</span>
+                        <span>
+                          <span className="font-semibold">{title}</span>
+                          <span className="block text-muted-foreground">{topics}</span>
+                        </span>
+                      </li>
+                    )
+                  })}
                 </ul>
-              </article>
-            ))}
-          </div>
-        </div>
+              </div>
+            </article>
+          )
+        })}
       </section>
-    </div>
+    </>
   )
 }

@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms@5.28.1/schema/sveltia-cms.json
+backend:
+  name: github
+  repo: juanrodriguezmonti/juanrodriguezmonti.github.io
+  branch: main
+  auth_methods: [token]
+
+site_url: https://juanrodriguezmonti.github.io
+media_folder: public/uploads
+public_folder: /uploads
+slug:
+  encoding: ascii # "Cómo" becomes "como" in the URL
+  clean_accents: true
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: content/blog
+    extension: md
+    format: yaml-frontmatter
+    slug: "{{title}}"
+    create: true
+    preview_path: "writings/{{slug}}/"
+    summary: "{{title}}"
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, type: date, format: YYYY-MM-DD, default: "{{now}}" }
+      - { name: description, label: Description, widget: text, hint: "One or two sentences. Shown in the article list and in search results." }
+      - { name: excerpt, label: Lead paragraph, widget: text, required: false, hint: "Optional. Shown large under the title." }
+      - { name: draft, label: Draft, widget: boolean, default: false, required: false, hint: "Drafts are saved in the (public) repository but not published on the site." }
+      # Raw first: the visual editor may rewrite the options after ``` (title, highlighted lines).
+      - { name: body, label: Text, widget: markdown, modes: [raw, rich_text], math: true }

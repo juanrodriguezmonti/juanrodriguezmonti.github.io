@@ -7,7 +7,7 @@ const CSVSDiagrams = () => {
   const [activeTab, setActiveTab] = useState('algorithm');
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-6 bg-gray-50 dark:bg-gray-900 rounded-lg">
+    <div className="w-full max-w-6xl mx-auto p-3 sm:p-6 bg-gray-50 dark:bg-gray-900 rounded-lg">
       <div className="mb-6">
         <div className="flex gap-4 border-b-2 border-gray-200 dark:border-gray-700">
           <button
@@ -41,7 +41,7 @@ const CSVSDiagrams = () => {
 
 const AlgorithmDiagram = () => {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-8">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white">
         How CSVS Works: The 4-Phase Protocol
       </h2>
@@ -50,7 +50,7 @@ const AlgorithmDiagram = () => {
         {/* Phase 1: SUBMIT */}
         <div className="border-l-4 border-blue-600 dark:border-blue-500 pl-6 py-4 bg-blue-50 dark:bg-blue-900/20 rounded-r-lg">
           <div className="flex items-center gap-3 mb-3">
-            <div className="bg-blue-600 dark:bg-blue-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+            <div className="bg-blue-600 dark:bg-blue-500 text-white rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold">
               1
             </div>
             <h3 className="text-xl font-bold text-blue-900 dark:text-blue-300">SUBMIT (Submitter → Infrastructure)</h3>
@@ -96,7 +96,7 @@ const AlgorithmDiagram = () => {
         {/* Phase 2: PUBLISH */}
         <div className="border-l-4 border-purple-600 dark:border-purple-500 pl-6 py-4 bg-purple-50 dark:bg-purple-900/20 rounded-r-lg">
           <div className="flex items-center gap-3 mb-3">
-            <div className="bg-purple-600 dark:bg-purple-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+            <div className="bg-purple-600 dark:bg-purple-500 text-white rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold">
               2
             </div>
             <h3 className="text-xl font-bold text-purple-900 dark:text-purple-300">PUBLISH (Infrastructure → Public Witness)</h3>
@@ -128,7 +128,7 @@ const AlgorithmDiagram = () => {
         {/* Phase 3: DISCLOSE */}
         <div className="border-l-4 border-green-600 dark:border-green-500 pl-6 py-4 bg-green-50 dark:bg-green-900/20 rounded-r-lg">
           <div className="flex items-center gap-3 mb-3">
-            <div className="bg-green-600 dark:bg-green-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+            <div className="bg-green-600 dark:bg-green-500 text-white rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold">
               3
             </div>
             <h3 className="text-xl font-bold text-green-900 dark:text-green-300">DISCLOSE (Authority Decrypts)</h3>
@@ -164,7 +164,7 @@ const AlgorithmDiagram = () => {
         {/* Phase 4: VERIFY */}
         <div className="border-l-4 border-orange-600 dark:border-orange-500 pl-6 py-4 bg-orange-50 dark:bg-orange-900/20 rounded-r-lg">
           <div className="flex items-center gap-3 mb-3">
-            <div className="bg-orange-600 dark:bg-orange-500 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">
+            <div className="bg-orange-600 dark:bg-orange-500 text-white rounded-full w-10 h-10 shrink-0 flex items-center justify-center font-bold">
               4
             </div>
             <h3 className="text-xl font-bold text-orange-900 dark:text-orange-300">VERIFY (Anyone, Anytime)</h3>
@@ -279,7 +279,7 @@ const ExampleDiagram = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-8">
       <h2 className="text-3xl font-bold mb-6 text-center text-gray-900 dark:text-white">
         Real-World Example: Zero-Day Disclosure
       </h2>
@@ -288,12 +288,12 @@ const ExampleDiagram = () => {
       <div className="mb-8">
         <div className="relative px-4">
           {/* Base connection line */}
-          <div className="absolute top-6 left-12 right-12 h-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
+          <div className="absolute top-[1.125rem] sm:top-6 left-12 right-12 h-0.5 bg-gray-200 dark:bg-gray-700 z-0"></div>
           
           {/* Progress line - shows completed steps */}
           {step > 0 && (
             <div 
-              className={`absolute top-6 h-0.5 z-0 transition-all duration-300 ${colorClasses[steps[Math.min(step, steps.length - 1)].color]}`}
+              className={`absolute top-[1.125rem] sm:top-6 h-0.5 z-0 transition-all duration-300 ${colorClasses[steps[Math.min(step, steps.length - 1)].color]}`}
               style={{
                 left: '3rem',
                 width: `calc(${(step / (steps.length - 1)) * 100}% - 3rem)`
@@ -306,13 +306,13 @@ const ExampleDiagram = () => {
               <div key={idx} className="flex flex-col items-center flex-1 relative">
                 <button
                   onClick={() => setStep(idx)}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-white transition-all relative z-10 ${
+                  className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-bold text-white transition-all relative z-10 ${
                     idx === step ? colorClasses[s.color] : 'bg-gray-300 dark:bg-gray-600'
                   } ${idx <= step ? 'scale-110' : 'scale-100'} hover:scale-110 shadow-md`}
                 >
                   {idx + 1}
                 </button>
-                <div className="text-xs text-center mt-2 text-gray-600 dark:text-gray-400 max-w-24 px-1 leading-tight">
+                <div className="hidden sm:block text-xs text-center mt-2 text-gray-600 dark:text-gray-400 max-w-24 px-1 leading-tight">
                   {s.title.split(':')[0]}
                 </div>
               </div>

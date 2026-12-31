@@ -1,7 +1,5 @@
 import { Metadata } from "next"
-import { Terminal, ArrowLeft } from "lucide-react"
-import { CopyableCommand } from "@/components/copyable-command"
-import Link from "next/link"
+import { Cheatsheet } from "@/components/cheatsheet"
 
 export const metadata: Metadata = {
   title: "Terminal Cheatsheet | Juan Rodriguez Monti",
@@ -163,50 +161,10 @@ const sections = [
 
 export default function TerminalCheatsheetPage() {
   return (
-    <div className="max-w-7xl mx-auto px-6 py-16">
-      <Link
-        href="/cheatsheets"
-        className="inline-flex items-center gap-2 text-lg font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white mb-8"
-      >
-        <ArrowLeft className="w-5 h-5" />
-        Back to Cheatsheets
-      </Link>
-
-      <header className="mb-16 max-w-4xl">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="p-3 bg-gray-50 dark:bg-gray-900/20 rounded-xl">
-            <Terminal className="w-8 h-8 text-gray-600 dark:text-gray-400" />
-          </div>
-          <h1 className="text-5xl font-bold gradient-text">Terminal Cheatsheet</h1>
-        </div>
-        <p className="text-2xl text-gray-700 dark:text-gray-300 leading-relaxed">
-          Essential terminal commands and shortcuts for efficient command-line
-          usage.
-        </p>
-      </header>
-
-      <div className="grid md:grid-cols-2 gap-8">
-        {sections.map((section) => (
-          <div
-            key={section.title}
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700"
-          >
-            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
-              {section.title}
-            </h2>
-            <div className="space-y-4">
-              {section.commands.map((cmd) => (
-                <div key={cmd.command}>
-                  <CopyableCommand command={cmd.command} />
-                  <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-                    {cmd.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <Cheatsheet
+      title="Terminal Cheatsheet"
+      intro="Essential terminal commands and shortcuts for efficient command-line usage."
+      sections={sections}
+    />
   )
-} 
+}
