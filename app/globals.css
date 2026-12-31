@@ -256,3 +256,163 @@
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
+
+/* ---------- Daily digests ---------- */
+
+.digest-tabs {
+  display: flex;
+  gap: 1.75rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-family: var(--font-ui);
+}
+
+.digest-tabs a {
+  margin-bottom: -1px;
+  padding-bottom: 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: hsl(var(--muted-foreground));
+}
+
+.digest-tabs a:hover {
+  color: hsl(var(--primary));
+}
+
+.digest-tabs a[aria-current] {
+  border-color: hsl(var(--primary));
+  color: hsl(var(--foreground));
+  font-weight: 700;
+}
+
+.digest .article {
+  font-size: 1.0625rem;
+}
+
+.digest .article > * {
+  margin-block: 0.9em;
+}
+
+.digest .article > :first-child {
+  margin-top: 0;
+}
+
+.digest .article > :last-child {
+  margin-bottom: 0;
+}
+
+.digest-index {
+  margin-top: 2rem;
+  background: hsl(var(--muted));
+  padding: 1.1rem 1.4rem 1.25rem;
+  font-family: var(--font-ui);
+  font-size: 0.925rem;
+}
+
+.digest-index h2 {
+  margin-bottom: 0.6rem;
+  font-size: 1rem;
+}
+
+.digest-index li {
+  padding-block: 0.15rem;
+  break-inside: avoid;
+}
+
+@media (min-width: 640px) {
+  .digest-index ol {
+    columns: 2;
+    column-gap: 2rem;
+  }
+}
+
+/* A heavy rule opens each section; a light one separates its items */
+.digest-section {
+  margin-top: 4rem;
+  border-top: 3px solid hsl(var(--foreground));
+  padding-top: 0.9rem;
+  scroll-margin-top: 1rem;
+}
+
+.digest-section > h2 {
+  margin-bottom: 1.25rem;
+  font-size: 1.7rem;
+}
+
+.digest-item {
+  padding-block: 1.9rem;
+}
+
+.digest-section > h2 + .digest-item {
+  padding-top: 0.25rem;
+}
+
+.digest-item + .digest-item,
+.digest-section > .article + .digest-item {
+  border-top: 1px solid hsl(var(--border));
+}
+
+.digest-section > .article + .digest-item {
+  margin-top: 1.5rem;
+}
+
+.digest-item:last-child {
+  padding-bottom: 0;
+}
+
+.digest-item-title {
+  margin-bottom: 0.6rem;
+}
+
+.digest-item-title h3 {
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.digest-action {
+  margin-top: 1.1rem;
+  border-left: 3px solid hsl(var(--primary));
+  padding-left: 1rem;
+}
+
+.digest-action-label {
+  margin-bottom: 0.15rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: hsl(var(--primary));
+}
+
+/* Lists that stand on their own, such as "Also worth a look" */
+.digest-section > .article > :is(ul, ol) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.digest-section > .article > :is(ul, ol) > li {
+  margin: 0;
+  border-top: 1px solid hsl(var(--border));
+  padding-block: 0.7rem;
+}
+
+.digest-section > .article > :is(ul, ol) > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.digest-section > .article > ol {
+  counter-reset: item;
+}
+
+.digest-section > .article > ol > li {
+  position: relative;
+  counter-increment: item;
+  padding-left: 2.2rem;
+}
+
+.digest-section > .article > ol > li::before {
+  content: counter(item);
+  position: absolute;
+  left: 0;
+  font-weight: 700;
+  color: hsl(var(--primary));
+}

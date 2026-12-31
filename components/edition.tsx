@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArticleBody } from "@/components/article-body"
+import { DigestBody } from "@/components/digest-body"
 import { DigestNote } from "@/components/digest-note"
 import { getEditions, topics, type Edition } from "@/lib/digest"
 import { formatDate } from "@/lib/utils"
@@ -17,7 +17,14 @@ export function EditionView({ edition }: { edition: Edition }) {
 
   return (
     <div className="with-sidebar">
-      <article className="min-w-0">
+      <div className="min-w-0">
+        <nav aria-label="Digests" className="digest-tabs">
+          {topics.map(({ id, name }) => (
+            <Link key={id} href={`/digest/${id}`} aria-current={id === topic.id ? "true" : undefined}>
+              {name}
+            </Link>
+          ))}
+        </nav>
         <p className="meta">
           <Link href={`/digest/${topic.id}`} className="link">
             {topic.name} Digest
@@ -34,11 +41,11 @@ export function EditionView({ edition }: { edition: Edition }) {
         </p>
         <h1 className="mt-2">{title}</h1>
         {summary && <p className="mb-6 mt-4 text-xl italic leading-relaxed">{summary}</p>}
-        <div className="mb-9 border-y py-3">
+        <div className="mb-8">
           <DigestNote />
         </div>
-        <ArticleBody source={content} />
-      </article>
+        <DigestBody source={content} />
+      </div>
 
       <aside className="space-y-9 font-sans text-[0.925rem] leading-normal">
         <nav aria-label={`${topic.name} editions`}>
