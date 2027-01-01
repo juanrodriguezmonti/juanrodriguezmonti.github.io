@@ -29,6 +29,10 @@ First, the machine.
 
 Text goes in. A tokenizer cuts it into pieces called tokens, each with an integer ID. Each ID is turned into a long list of numbers, a vector. The vectors pass through a stack of identical-looking layers. Each layer has two parts: **attention**, which lets positions in the text exchange information, and an **MLP** (multi-layer perceptron, a small ordinary neural network), which processes each position on its own. After the last layer, the vector at the final position is converted into a score for every token in the vocabulary, the scores become probabilities, and one token is chosen. It is appended to the text and the whole thing runs again.
 
+<LlmLoop />
+
+One run of that loop passes through these stages.
+
 <LlmPipeline />
 
 Three different things hide under the word "model", and keeping them apart removes a lot of confusion.
@@ -46,6 +50,8 @@ Some odd behaviour starts before any layer runs.
 ## Tokens: the model doesn't see letters
 
 Reading one character at a time would make sequences very long, and attention gets expensive quickly with length. Reading whole words would make any word missing from the list, such as a typo, unreadable. The usual compromise is **subword tokens**: frequent words get a token of their own, rarer words are built from fragments. The standard technique, byte pair encoding, [was adapted from data compression](https://arxiv.org/abs/1508.07909). It starts from single characters and repeatedly merges the most frequent adjacent pair. Llama 3 uses a [vocabulary of 128,000 tokens](https://arxiv.org/abs/2407.21783).
+
+<LlmBpe />
 
 Here is what a real tokenizer does. These splits come from `o200k_base`, the encoding OpenAI's [tiktoken library](https://github.com/openai/tiktoken/blob/main/tiktoken/model.py) assigns to several of its models. The vertical bars mark token boundaries, and `·` marks a space.
 
@@ -76,6 +82,8 @@ The limit of the map picture is that nobody chose the axes, and single coordinat
 
 The embedding table has one row per token, so at this stage "bank" has the same vector in "river bank" and "bank loan". The word "it" has one vector no matter what it refers to. Position in the sentence is not in there either, so models add or mix in information about order. To mean anything specific, each vector must be rewritten in the light of its neighbours. That is the job of attention.
 
+<LlmMeaning />
+
 ## Attention: how tokens look at each other
 
 Take a sentence: *The trophy doesn't fit in the suitcase because it is too big.* What is too big? The trophy. Change the last word to *small* and the answer becomes the suitcase. The grammar is identical. To get it right you have to connect three things that are far apart, and know something about objects going inside other objects.
@@ -83,6 +91,8 @@ Take a sentence: *The trophy doesn't fit in the suitcase because it is too big.*
 Attention is the mechanism that moves information between positions. At each position the model computes three vectors from the current representation, each by multiplying with a learned matrix. The **query** says what this position is looking for. The **key** says what this position has to offer. The **value** is the content it will hand over if selected.
 
 Think of a dictionary lookup that is soft. In a normal lookup your query matches one key exactly and you get its value. Here your query is compared with every key, each comparison gives a score, the scores are turned into weights that add up to one, and you get back a weighted mix of all the values. A pronoun's query might match the keys of nouns that could be its referent, and it would then absorb some of their content.
+
+<LlmQkv />
 
 In words, the formula says: compare each query with each key by dot product, scale the result down so the numbers stay in a comfortable range, turn each row of scores into weights with the softmax function (explained two sections from now), and use the weights to average the values. Q, K and V are the queries, keys and values of all positions stacked into tables, and d_k is the length of a key. This is how it appears in the [2017 paper](https://arxiv.org/abs/1706.03762) that introduced the Transformer.
 
@@ -112,9 +122,13 @@ One way to read the two matrices is as a huge set of pattern detectors, each pai
 
 Neither attention nor the MLP replaces the vector it receives. Each one computes something and **adds** it to what was there. The running sum at each position is called the **residual stream**. It helps to think of it as a [shared workspace](https://transformer-circuits.pub/2021/framework/index.html): every layer reads from it, writes a contribution back, and later layers build on what earlier ones left. Roughly, early layers deal with surface matters such as reassembling a word split into fragments, and later ones with more abstract features.
 
+<LlmResidual />
+
 Depth is therefore what allows multi-step computation inside a single pass. A step that depends on the result of another step needs a later layer. With 61 or 126 layers there is room for a chain of dependent steps, but the chain has a maximum length fixed by the architecture. Remember that limit. It is the hinge of this whole article.
 
 One practical refinement explains the sizes you read about. In a **mixture of experts** (MoE) model, the single MLP in a layer is replaced by many smaller ones, the experts, and a small router picks a few of them for each token. DeepSeek-V3 has 671 billion parameters but [uses 37 billion for any given token](https://arxiv.org/abs/2412.19437): each MoE layer holds 256 routed experts plus one shared one, and 8 of the routed ones run. DeepSeek-V4-Pro has [1.6 trillion in total and 49 billion active](https://arxiv.org/abs/2606.19348). You store a lot of knowledge and pay the compute of a much smaller network. The "experts" are not specialists in law or chemistry in any sense you could name.
+
+<LlmMoe />
 
 After the last layer we have a vector at each position. The model still has to say something.
 
@@ -150,6 +164,8 @@ If the model gave that token a probability near 1, the loss is near zero. If it 
 
 Then comes **gradient descent**. For every one of the billions of weights, calculus tells us whether nudging it up or down would have reduced the surprise on this batch of text, and by roughly how much. We nudge all of them a tiny step in the helpful direction and repeat with new text, an enormous number of times. DeepSeek-V3 was trained on [14.8 trillion tokens](https://arxiv.org/abs/2412.19437), Llama 3 405B on [15.6 trillion](https://arxiv.org/abs/2407.21783), and DeepSeek-V4-Pro on [33 trillion](https://arxiv.org/abs/2606.19348).
 
+<LlmTraining />
+
 The objective is only "be less surprised". The reason that leads anywhere is that being unsurprised by human text is very demanding.
 
 Imagine the last page of a detective novel, at the sentence "The murderer is". To put high probability on the right name you need to have followed the plot: who was where, who lied, which clue ruled out whom. Word statistics will not do it. Or take "347 + 589 =". A model could memorize the answer if it had seen that exact line, but there are far too many pairs of numbers for any set of weights to store them all, and most never appear in training. A procedure that works for any pair is cheaper to store than the table, and it pays off on every sum. When the loss pushes on a network of limited size, a rule that compresses many cases is worth more than a memory of each.
@@ -173,6 +189,8 @@ These are tiny networks on tiny worlds. They show that gradient descent on a pre
 The difficulty is superposition: individual neurons are a jumble. Interpretability researchers work around it by training a second model that rewrites the first one's internal activity in terms of many sparse "features", most of which are silent at any time and many of which turn out to have a readable meaning. Then they trace which features cause which. In 2025 Anthropic published [a study of this kind on Claude 3.5 Haiku](https://transformer-circuits.pub/2025/attribution-graphs/biology.html). Three of its findings matter for us.
 
 **Two steps in the head.** Given "the capital of the state containing Dallas is", the model answers "Austin". The trace shows features for Dallas activating features for Texas, and Texas together with "say a capital" producing Austin. To test that this is causal, the researchers suppressed the Texas features and switched on California ones. The model answered "Sacramento". There is an intermediate concept, and the output depends on it. The same graph also shows a direct shortcut from Dallas to Austin, so reasoning and association run side by side.
+
+<LlmDallas />
 
 **Planning ahead.** Asked to complete a rhyming couplet, the model activates candidate rhyme words, such as "rabbit", at the line break, before writing any of the second line. It then writes a line that leads there. Suppress "rabbit" and it writes a different line ending in "habit". A system that emits one token at a time can still hold a target several tokens away.
 
@@ -201,6 +219,8 @@ To produce one token, the network runs once, from the first layer to the last. T
 Recalling a capital fits comfortably in that. Multiplying two large numbers does not, and neither does a proof with fifteen dependent steps. The problem is serial depth: step 9 needs the result of step 8, which needs step 7. A single pass has only so many layers for such a chain, however wide they are.
 
 Writing changes the situation. A token the model emits is appended to the context, and every later pass can attend to it. The result of step 7, once written down, no longer has to be recomputed or held anywhere inside the network. It is input. Each new pass gets the full depth of the network to do one modest step on top of everything written before. Ten thousand tokens of working means ten thousand passes, each able to use the results of the previous ones. The page is the working memory.
+
+<LlmDepth />
 
 You do the same with paper. Step through a smaller case below. Watch what is in the context, what this one pass has to work out, and what it adds.
 
@@ -282,6 +302,8 @@ The first term is a product of five consecutive integers, so one of them is a mu
 
 **Verify.** Expand the identity at n = 3: 1·2·3·4·5 + 5·2·3·4 = 120 + 120 = 240. Correct.
 
+<LlmProofTree />
+
 Trying cases gave a target, factoring split the claim, and testing a sentence against one number caught the mistake. The final identity is the sort of move a model has seen in many forms and can recall, try and verify.
 
 A real system has two more aids.
@@ -292,6 +314,8 @@ A real system has two more aids.
 
 The guarantee has a precise boundary. The kernel certifies that the proof proves the formal statement. It cannot certify that the formal statement says what you meant. A definition with a subtle slip, a hypothesis that can never be satisfied, or a "for all" where you needed a "there exists" gives a perfectly checked proof of the wrong theorem. That is why the reviewers of the claimed Riemann proof list [whether the formal statement says the classical hypothesis](https://arxiv.org/abs/2612.08225) as a separate item to be checked by people. That item was among the first to be approved; the argument itself takes longer. And a proof that a kernel accepts is not yet a proof that anyone understands.
 
+<LlmVerify />
+
 ## The rest of a 2026 system
 
 The loop from the start of this article, run naively, would recompute everything about every earlier token at each step. Attention only needs the keys and values of earlier positions, and those never change under the causal mask, so they are stored. This **KV cache** makes generation practical and is also [a major consumer of memory](https://arxiv.org/abs/2211.05102). Much recent engineering goes into shrinking it.
@@ -299,6 +323,8 @@ The loop from the start of this article, run naively, would recompute everything
 Long contexts let you hand the model an entire codebase. Do not assume it uses all of it equally well. Models have been shown to [find information less reliably depending on where it sits](https://arxiv.org/abs/2307.03172), often doing worst in the middle.
 
 **Tools** work through text. The model is told which functions exist. When it emits a specially formatted request, ordinary code outside the model runs a search, a test or a calculation and appends the result. An **agent** is this repeated in a loop: read, decide on an action, observe what happened, continue, until a goal is met. The pattern is called [interleaving reasoning with actions](https://arxiv.org/abs/2210.03629). The harness around the model decides what goes into the context, what gets summarized, which checks run and when to stop. In 2026 much of the difference between two systems built on similar models is in that harness.
+
+<LlmAgent />
 
 ## So does it think? Does it understand?
 

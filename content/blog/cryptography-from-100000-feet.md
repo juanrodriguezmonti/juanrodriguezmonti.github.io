@@ -9,6 +9,8 @@ Ana has a medical file. She keeps it in a cloud notes service, and she wants her
 
 That small story needs almost everything modern cryptography offers. Ana has to prove to the service that she is Ana. She has to be sure that the server answering her is the real one. The file has to cross a hostile network, sit on a disk that may be stolen, and open for one more person. And somebody has to decide what happens if Ana loses her phone.
 
+<CryptoScene />
+
 We will take these problems one at a time. Each section solves something the previous one left open, and by the end you can trace the whole path. There is one move to watch for, because it repeats in every tool. Cryptography rarely removes the need to protect a secret. It makes the secret smaller, a few dozen bytes standing in for terabytes, and it moves the secret somewhere easier to defend, out of the network and into a chip.
 
 ## Three things we want, and several we do not get
@@ -32,6 +34,8 @@ Suppose Ana's notes service invents its own method for scrambling files and keep
 The alternative is to publish the method and keep secret only one input to it, the **key**. This is [Kerckhoffs's principle](https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle), stated for military ciphers in 1883: a system should stay secure even if the enemy knows how it works. It has two practical consequences. A published algorithm can be attacked for years by people who are good at it, and survive or not in public. And a leaked key can be replaced without redesigning anything.
 
 So the whole secret is now a key. How big should it be? A 128-bit key is 16 bytes, shorter than this sentence, and it can take two to the power of 128 values, about 3.4 × 10<sup>38</sup>. An attacker who knows nothing about the key has to try values until one works, and on average finds it after half of them. Give Mallory a billion machines, each testing a billion keys per second. Those are generous assumptions, and the expected time is still about 5.4 trillion years. At 256 bits the number stops meaning anything physical.
+
+<CryptoKeySpace />
 
 That calculation has a condition hidden in it: every one of those values has to be equally likely. If a program picks "a 128-bit key" by seeding an ordinary random number generator with the current time, the attacker does not search 2<sup>128</sup> values. She searches the few million possible seeds. The length of a key is an upper bound on its strength, and the randomness that produced it sets the real figure. This is why libraries insist that keys come from the operating system's cryptographically secure generator, `os.urandom` or `secrets` in Python, `crypto.getRandomValues` in a browser, and [not from general-purpose random functions](https://cryptography.io/en/latest/random-numbers/). Those are fast and statistically tidy, and they are predictable to someone who has seen enough of their output.
 
@@ -63,6 +67,8 @@ What you want today is **authenticated encryption with associated data**, or AEA
 
 Both take, besides the key, a **nonce**: a number used once. The nonce is not secret. It exists so that encrypting the same content twice gives different results. The requirement is strict, and it is the classic way to destroy a good cipher. Under the hood these modes generate a stream of pseudorandom bytes from the key and the nonce, and combine that stream with the message using XOR, the bit operation that outputs 1 when its inputs differ. Reuse a nonce with the same key and you get the same stream twice. XOR the two ciphertexts and the stream cancels, leaving the XOR of the two plaintexts, which is often enough to recover both. In GCM it is worse: NIST's specification warns that [a repeated nonce can expose the internal authentication key](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-38d.pdf), after which an attacker can forge messages. If you pick GCM nonces at random, there is also a ceiling of [about four billion messages per key](https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html) before collisions become a concern.
 
+<CryptoNonce />
+
 ### Passwords are a different problem
 
 Ana's password is not a random 128-bit key. People choose guessable things, and a thief who holds a table of password hashes can test guesses at enormous speed, because SHA-256 was designed to be fast. The defence is to make each guess expensive with a function built to be slow and memory hungry, such as Argon2id, scrypt or bcrypt, and to add a **salt**: a random value stored next to each hash, so that two users with the same password get different records and precomputed tables are useless. NIST [requires salted password hashing](https://pages.nist.gov/800-63-4/sp800-63b.html), and OWASP publishes [current parameters](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Slow hashing raises the price of guessing. It cannot rescue a password that is on every list.
@@ -78,6 +84,8 @@ $$
 $$
 
 A thousand people need 499,500 keys. A million need about half a trillion, each of which had to travel somehow over a channel that was already secure.
+
+<CryptoPairs />
 
 For most of history this was the end of the road. You needed a secure channel to create a secure channel. In 1976 Whitfield Diffie and Martin Hellman [published a way out](https://doi.org/10.1109/TIT.1976.1055638), and the idea that followed from it is the subject of the next two sections: keys that come in pairs, and keys that two parties build together in public.
 
@@ -121,6 +129,8 @@ Newer systems mostly use elliptic curves. A curve here is a set of points that s
 
 A picture of a ball bouncing around a table helps: easy to follow forward, hopeless to read backwards from where it stopped. The limit of the picture is that the hardness is not about chaos or lost precision. The arithmetic is exact, and the security is a conjecture about a specific algebraic problem.
 
+<CryptoCurve />
+
 The payoff is size. Elliptic curve keys of 256 bits are rated at [about the same strength as RSA keys of 3072 bits](https://www.keylength.com/en/4/), which means smaller certificates, smaller messages and faster signing.
 
 Notice where the secret went. The private key never has to travel, not to the server, not to Bruno. That also means nobody else has a copy. Lose it and whatever was encrypted to it is gone, a fact we will have to face twice more, in the sections on split keys and passkeys.
@@ -150,6 +160,8 @@ Second, the secrets a and b can be **ephemeral**: generated for one connection a
 
 And now the hole. Nothing in the exchange says who sent a share. Mallory, who controls the network, can intercept Ana's share and answer with her own, then do the same towards Bruno. Ana agrees a key with Mallory, Bruno agrees another key with Mallory, and Mallory sits in the middle decrypting, reading and re-encrypting. Both ends see working encryption. This is the **man in the middle**, and key agreement on its own cannot stop it. We need authentication, which means signatures, and a way to know whose signature it is.
 
+<CryptoMitm />
+
 ## Signatures and certificates: who is at the other end
 
 The fix for the man in the middle is for the server to sign something that Mallory cannot reproduce. If the server signs the key shares of this particular conversation with its private key, then a Mallory who substituted a share would produce a mismatch, and she cannot create a new valid signature because she does not hold the key.
@@ -161,6 +173,8 @@ A signature algorithm does not process the whole message with the private key. I
 This moves the problem one step. Ana needs the server's public key, and if Mallory can substitute a share she can substitute a public key too. Somebody Ana already trusts has to vouch for it.
 
 That somebody is a **certificate authority**, or CA. A **certificate** is a signed statement that reads roughly "this public key belongs to notes.example, from this date to that one". The CA checks that whoever asks for it controls the domain, and signs it with its own private key. Ana's operating system or browser ships with a list of CA public keys. When the server presents its certificate, her browser verifies the chain of signatures up to a key on that list, then checks that the name matches the site she asked for and that the dates are valid.
+
+<CryptoChain />
 
 The secret did not vanish. It concentrated. Ana no longer needs a key per website; she needs a short list of trusted keys, installed in advance. The cost is that a CA that is compromised or careless can vouch for an impostor. The countermeasure is **Certificate Transparency**: certificates are recorded in [public, append-only logs](https://certificate.transparency.dev/howctworks/) that anyone can monitor, and Chrome [rejects publicly trusted certificates that lack proof of logging](https://googlechrome.github.io/CertificateTransparency/ct_policy.html). Transparency does not prevent a bad certificate from being issued. It makes it hard to issue one quietly.
 
@@ -309,6 +323,8 @@ A higher threshold uses a curve of higher degree: any k points determine a polyn
 
 The limit is the moment of reconstruction. Whoever gathers the shares holds the complete key, on a machine that could be watched. If the key is used often, that moment happens often. **Threshold signatures** remove it for signing: each participant uses its share to produce a partial result, and the partial results combine into one valid signature, without the private key ever being assembled. [FROST, RFC 9591](https://www.rfc-editor.org/info/rfc9591/), specifies such a protocol for Schnorr signatures, and its output verifies like an ordinary single-signer signature. It belongs to the family called multiparty computation, and it is what you want behind a wallet or a signing key that no single server should hold.
 
+<CryptoThreshold />
+
 ## Passkeys
 
 Ana still logs in with a password. Look at what a password is: a secret she shares with the service and hands over every time she uses it. The service stores something derived from it, so a stolen database can be attacked by guessing. She types it into whatever page looks right, so a convincing copy of the login page collects it. A one-time code from her phone helps against reuse of an old password, but it is typed into the same page, and a fake page can forward it to the real one within seconds.
@@ -353,6 +369,8 @@ Everything public key in this article so far, RSA, Diffie-Hellman and elliptic c
 
 The urgency is not the same for all uses. Mallory can record Ana's encrypted traffic today and keep it until a quantum computer exists, a strategy called **harvest now, decrypt later**. Forward secrecy does not help, because the attack is on the key exchange itself. A signature used for login only has to hold at the moment of login, so it can migrate later, though long-lived signing roots need lead time.
 
+<CryptoHarvest />
+
 NIST published the first replacements in 2024: [ML-KEM (FIPS 203) for key establishment and ML-DSA (FIPS 204) for signatures](https://www.nist.gov/cybersecurity-and-privacy/what-post-quantum-cryptography), and its transition report plans to [deprecate quantum-vulnerable public key algorithms after 2030 and disallow them after 2035](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) in its standards. The web has already started on key exchange. Browsers and large providers deploy a hybrid called **X25519MLKEM768**, which runs X25519 and ML-KEM together and mixes both results, so that an attacker has to break both. Cloudflare reported that by February 2026 [over 60% of client connections to its network used post-quantum key agreement, while only about 10% of origin servers behind it could](https://blog.cloudflare.com/radar-origin-pq-key-transparency-aspa/). Signatures and certificates are further behind.
 
 For your own systems, the useful preparation is to know where public key cryptography is used, to use libraries and protocols that can change algorithms, and to look first at data that must stay secret for many years. Ana's medical file is a good example of such data.
@@ -362,6 +380,8 @@ For your own systems, the useful preparation is to know where public key cryptog
 Now follow the file once.
 
 Ana opens the notes service. Her browser starts a TLS 1.3 connection: ephemeral key shares produce a secret, the server's signature and certificate show that the other end is notes.example, and derived symmetric keys protect what follows. The server sends a challenge, her phone checks her face and signs, and the server verifies with the public key it stored at registration. She uploads the file. The service, or her own device in an end-to-end design, generates a DEK, encrypts the file with AES-GCM bound to the record identifier, and wraps the DEK for her. She shares it with Bruno, and a second wrapped copy of the same DEK appears. Bruno logs in with his own passkey, unwraps his copy and reads. The recovery key for the whole arrangement is split 2-of-3, so that no single drawer holds it.
+
+<CryptoJourney />
 
 The table below is the view worth keeping: every secret, where it lives, and what Mallory gets by stealing it.
 

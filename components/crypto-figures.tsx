@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 
 /* ------------------------------------------------------------------ shared */
 
-function Figure({ title, caption, children }: { title: string; caption: ReactNode; children: ReactNode }) {
+export function Figure({ title, caption, children }: { title: string; caption: ReactNode; children: ReactNode }) {
   return (
     <figure className="border-y py-5" aria-label={title}>
       <p className="mb-4 font-bold">{title}</p>
@@ -14,7 +14,7 @@ function Figure({ title, caption, children }: { title: string; caption: ReactNod
   )
 }
 
-function Button({ pressed, onClick, children }: { pressed?: boolean; onClick: () => void; children: ReactNode }) {
+export function Button({ pressed, onClick, children }: { pressed?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
@@ -27,7 +27,7 @@ function Button({ pressed, onClick, children }: { pressed?: boolean; onClick: ()
   )
 }
 
-function Slider({ label, value, min, max, onChange, show }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; show?: string }) {
+export function Slider({ label, value, min, max, onChange, show }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void; show?: string }) {
   return (
     <label className="block text-sm">
       <span>
@@ -385,143 +385,6 @@ export function CryptoSignature() {
   )
 }
 
-/* ------------------------------------------------------- sequence diagram */
-
-type Msg = { from: number; to: number; label: ReactNode; note?: string; clear?: boolean }
-
-function Sequence({ lanes, steps, title }: { lanes: string[]; steps: (Msg | { phase: string })[]; title: string }) {
-  const centre = (i: number) => ((i + 0.5) / lanes.length) * 100
-  return (
-    <div role="group" aria-label={title}>
-      <div className="grid border-b-2 border-foreground pb-1 text-center text-sm font-bold" style={{ gridTemplateColumns: `repeat(${lanes.length}, minmax(0, 1fr))` }}>
-        {lanes.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </div>
-      <div className="relative pb-2">
-        {lanes.map((l, i) => (
-          <span key={l} aria-hidden="true" className="absolute inset-y-0 border-l border-border" style={{ left: `${centre(i)}%` }} />
-        ))}
-        {steps.map((step, n) => {
-          if ('phase' in step)
-            return (
-              <p key={n} className="relative pt-4 text-sm font-bold text-primary">
-                <span className="bg-background pr-2">{step.phase}</span>
-              </p>
-            )
-          const { from, to, label, note, clear } = step
-          const left = Math.min(centre(from), centre(to))
-          const width = Math.abs(centre(to) - centre(from))
-          const right = to > from
-          const self = from === to
-          return (
-            <div key={n} className="relative pt-3 text-center text-sm">
-              <p className="mx-auto w-fit max-w-[88%] bg-background px-1">
-                <span className="sr-only">{self ? `${lanes[from]}: ` : `${lanes[from]} to ${lanes[to]}: `}</span>
-                {label}
-              </p>
-              {note && (
-                <p className="mx-auto w-fit max-w-[88%] bg-background px-1 text-xs text-muted-foreground">{note}</p>
-              )}
-              <div className="relative mt-1 h-3" aria-hidden="true">
-                {self ? (
-                  <span className="absolute top-0 h-3 w-3 -translate-x-1/2 border-2 border-foreground bg-background" style={{ left: `${centre(from)}%` }} />
-                ) : (
-                  <>
-                    <span className={`absolute top-1.5 border-t-2 border-foreground ${clear ? 'border-dashed' : ''}`} style={{ left: `${left}%`, width: `${width}%` }} />
-                    <span
-                      className="absolute top-[3px] h-0 w-0 border-y-4 border-y-transparent"
-                      style={
-                        right
-                          ? { left: `calc(${centre(to)}% - 8px)`, borderLeft: '8px solid currentColor', borderRight: 0 }
-                          : { left: `${centre(to)}%`, borderRight: '8px solid currentColor', borderLeft: 0 }
-                      }
-                    />
-                  </>
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-    </div>
-  )
-}
-
-/* ----------------------------------------------------------------- 8. TLS */
-
-export function CryptoTls() {
-  return (
-    <Figure
-      title="TLS 1.3 full handshake, one round trip"
-      caption="Dashed arrows travel in clear, solid arrows are encrypted. The certificate is already encrypted. Words in capitals say which family does the work: HALF KEY, SIGNATURE or SYMMETRIC."
-    >
-      <Sequence
-        title="TLS 1.3 handshake between browser and server"
-        lanes={['Browser', 'Server']}
-        steps={[
-          { from: 0, to: 1, clear: true, label: <b>ClientHello</b>, note: 'HALF KEY: browser key share, algorithms, random' },
-          { from: 1, to: 0, clear: true, label: <b>ServerHello</b>, note: 'HALF KEY: server key share' },
-          { phase: 'Both now derive handshake keys (HKDF)' },
-          { from: 1, to: 0, label: <b>EncryptedExtensions, Certificate</b>, note: 'name and public key, signed by a CA' },
-          { from: 1, to: 0, label: <b>CertificateVerify</b>, note: 'SIGNATURE over the handshake so far' },
-          { from: 1, to: 0, label: <b>Finished</b>, note: 'SYMMETRIC: MAC over the handshake' },
-          { phase: 'Browser checks chain, name, dates, signature, MAC' },
-          { from: 0, to: 1, label: <b>Finished</b>, note: 'SYMMETRIC: MAC over the handshake' },
-          { from: 0, to: 1, label: <b>Application data</b>, note: 'SYMMETRIC: AEAD' },
-          { from: 1, to: 0, label: <b>Application data</b>, note: 'SYMMETRIC: AEAD' },
-        ]}
-      />
-    </Figure>
-  )
-}
-
-/* ------------------------------------------------------------ 9. envelope */
-
-export function CryptoEnvelope() {
-  return (
-    <Figure
-      title="Envelope encryption: write path and read path"
-      caption="The thick boxes are the KEK, which stays inside the key service. Only 32-byte data keys and their wrapped forms travel to it; the file itself never does."
-    >
-      <div className="grid gap-8 sm:grid-cols-2">
-        <div>
-          <p className="mb-2 text-center font-bold">Write</p>
-          <Box>Generate a random DEK for this file</Box>
-          <Down />
-          <Box>Encrypt the file with the DEK (in the application)</Box>
-          <Down />
-          <Box strong>Key service wraps the DEK with the KEK</Box>
-          <Down />
-          <Box dashed>
-            Store: <b>ciphertext + nonce + wrapped DEK</b>
-          </Box>
-          <Down />
-          <Box>Erase the plain DEK</Box>
-        </div>
-        <div>
-          <p className="mb-2 text-center font-bold">Read</p>
-          <Box dashed>
-            Load: <b>ciphertext + nonce + wrapped DEK</b>
-          </Box>
-          <Down />
-          <Box>Send the wrapped DEK to the key service, with the caller&apos;s identity</Box>
-          <Down />
-          <Box strong>Key service checks policy, logs, unwraps with the KEK</Box>
-          <Down />
-          <Box>Decrypt the file with the DEK (in the application)</Box>
-          <Down />
-          <Box>Erase the plain DEK</Box>
-        </div>
-      </div>
-      <div className="mt-6 border border-foreground p-3 text-center text-sm">
-        <p className="font-bold">Several readers</p>
-        <p>One ciphertext · wrapped DEK for Ana · wrapped DEK for Bruno (same DEK inside)</p>
-      </div>
-    </Figure>
-  )
-}
-
 /* ----------------------------------------------------------- 9. rotation */
 
 const SIZES = [1e4, 1e5, 1e6, 1e7, 1e8, 1e9]
@@ -680,39 +543,6 @@ export function CryptoShamir() {
           <p>No shares. Nothing is known.</p>
         )}
       </div>
-    </Figure>
-  )
-}
-
-/* ------------------------------------------------------------ 11. passkey */
-
-export function CryptoPasskey() {
-  return (
-    <Figure
-      title="Passkey registration and login (WebAuthn)"
-      caption="The private key and the fingerprint or face check stay in the right-hand column. What reaches the server is a public key once, and afterwards only signatures over fresh challenges."
-    >
-      <Sequence
-        title="WebAuthn registration and authentication"
-        lanes={['Server', 'Browser', 'Authenticator']}
-        steps={[
-          { phase: 'Registration' },
-          { from: 0, to: 1, label: 'Random challenge, RP ID, user id' },
-          { from: 1, to: 1, label: 'Checks RP ID against the page’s domain' },
-          { from: 1, to: 2, label: 'RP ID, hash of clientDataJSON' },
-          { from: 2, to: 2, label: 'User gesture, then a new key pair for this RP ID' },
-          { from: 2, to: 1, label: 'Credential ID, public key, authenticatorData' },
-          { from: 1, to: 0, label: 'The above plus clientDataJSON' },
-          { from: 0, to: 0, label: 'Checks challenge and origin; stores the public key' },
-          { phase: 'Login' },
-          { from: 0, to: 1, label: 'New random challenge, RP ID' },
-          { from: 1, to: 2, label: 'RP ID, hash of clientDataJSON (type, challenge, origin)' },
-          { from: 2, to: 2, label: 'User gesture unlocks the private key' },
-          { from: 2, to: 1, label: <>Signature over authenticatorData ‖ SHA-256(clientDataJSON)</> },
-          { from: 1, to: 0, label: 'Signature, authenticatorData, clientDataJSON' },
-          { from: 0, to: 0, label: 'Checks challenge, origin, RP ID hash, flags, signature' },
-        ]}
-      />
     </Figure>
   )
 }
